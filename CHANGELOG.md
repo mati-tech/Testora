@@ -34,3 +34,4 @@ The hosted migration and Render database/browser-origin configuration remain own
 - Added versioned curriculum and lesson APIs backed by published Neon rows.
 - Added a responsive lesson viewer with lesson navigation and answer feedback.
 - Added migration 003 to seed the curriculum; it is not applied to the hosted database.
+\n\n## Unreleased — T-04 practice and progress engine\n\n- Added authenticated quick-check attempt storage with deterministic objective grading from published lesson answer keys.\n- Added idempotent lesson completion records and per-skill learner progress/time updates.\n- Connected the curriculum viewer to save answers and mark lessons complete; dashboard refreshes after completion.\n- Added migration 004 and API tests for answer validation, grading, completion, and duplicate-completion protection. Migration 004 is not applied to Neon; no hosted deployment has occurred.\n
