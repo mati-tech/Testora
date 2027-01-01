@@ -1,0 +1,35 @@
+# Testora — Project Master Plan
+
+## Project inputs
+
+- **Project idea:** Guided TOEFL iBT preparation with structured learning resources, practice activities, ten planned full-length demo exams, estimated scoring, and learner progress tracking.
+- **GitHub repo(s):** `mati-tech/Testora`
+- **Owner:** `mati-tech` (repository owner; approval required for gated actions).
+- **Stack:** React + TypeScript + Vite static frontend on GitHub Pages; Node.js + TypeScript + Express API on Render; PostgreSQL on Neon. Vitest, GitHub Actions CI, Docker.
+
+## Product principles
+
+1. Build for the current TOEFL iBT format; version exam content as the format evolves.
+2. Label practice scores as estimates, never official TOEFL scores or ETS endorsements.
+3. Keep the frontend static. Never put secrets or privileged database credentials in browser code.
+4. The API owns authentication, authorization, scoring orchestration, and database access.
+5. Use original or appropriately licensed content; do not copy protected ETS questions or recordings.
+6. Build accessible, responsive, keyboard-friendly learning and exam interfaces.
+7. Ship a useful MVP before advanced AI evaluation, subscriptions, or large content libraries.
+
+## Architecture
+
+- **Web:** React, TypeScript, Vite, accessible CSS; static GitHub Pages build with repository base path.
+- **API:** Node.js, TypeScript, Express, validation, structured errors; hosted on Render.
+- **Data:** Neon PostgreSQL. SQL migrations are version-controlled and reviewed; never apply to hosted production without owner approval.
+- **Tests:** Vitest for web, shared, and API logic.
+- **CI:** GitHub Actions runs install, lint, typecheck, tests, and build. Deployment remains owner-controlled.
+- **Local development:** npm workspaces: `apps/web`, `apps/api`, `packages/shared`.
+
+## Owner-gated actions
+
+Do not deploy, alter hosted Render/Neon/GitHub Pages configuration, create or rotate secrets, spend money, enable paid services, apply hosted database migrations, or delete data without explicit owner approval.
+
+## Release boundaries
+
+The initial implementation is a development foundation, not a production-ready exam platform. Authentication, real exam content, audio storage, AI scoring, payments, production secrets, hosted migrations, and deployments require explicit implementation and review.
