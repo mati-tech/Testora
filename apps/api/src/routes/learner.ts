@@ -54,7 +54,7 @@ function setSessionCookie(response: Response, token: string): void {
   response.cookie(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     path: "/",
     maxAge: SESSION_TTL_MS,
   });
@@ -64,7 +64,7 @@ function clearSessionCookie(response: Response): void {
   response.clearCookie(SESSION_COOKIE, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     path: "/",
   });
 }
@@ -127,7 +127,7 @@ export function learnerRouter(db: Queryable | null): Router {
         [parsed.data.email],
       );
       const learner = result.rows[0];
-      if (!learner || !(await verifyPassword(parsed.data.password, learner.password_hash))) {
+      if (!learner || typeof learner.password_hash !== "string" || !(await verifyPassword(parsed.data.password, learner.password_hash))) {
         response.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Email or password is incorrect." } });
         return;
       }
