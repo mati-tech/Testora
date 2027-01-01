@@ -5,7 +5,7 @@
 
 ## Snapshot
 
-T-01 through T-04 are implemented in a dependent pull-request chain (#1 → #2 → #3 → #4), and T-05 is in progress on PR #5. All five PRs remain open and unmerged. PR #4's implementation CI run (run 22, head `0e0c5c9e50a237e62763b21e2e33e383e6bf4530`) passed. CI for the latest T-05 head has not yet been confirmed. The product is not production-ready.
+T-01 through T-04 are implemented in a dependent pull-request chain (#1 → #2 → #3 → #4), and T-05 is in progress on PR #5. All five PRs remain open and unmerged. PR #4's implementation CI run (run 22, head `0e0c5c9e50a237e62763b21e2e33e383e6bf4530`) passed. Latest-head T-05 CI run #43 passed lint, typecheck, tests, and build. The product is not production-ready.
 
 ## What works in source
 
@@ -26,7 +26,7 @@ T-01 through T-04 are implemented in a dependent pull-request chain (#1 → #2 �
 
 ## In flight
 
-- **T-05:** Initial API and responsive learner UI implemented on `feat/T-05-mock-exam-engine`, PR #5 open against T-04. Includes published exam catalogue, authenticated attempt start/load, per-section timers, safe question delivery only after section entry, response saving, attempt history/resume, and submission. Migration 005 is committed but NOT applied. No reviewed exams are published yet; question-type-specific controls, reviewed content, scoring, and comprehensive DB-backed lifecycle tests remain outstanding. CI for the latest head has not been confirmed.
+- **T-05:** Initial API and responsive learner UI implemented on `feat/T-05-mock-exam-engine`, PR #5 open against T-04. Includes published exam catalogue, authenticated attempt start/load, per-section timers, safe question delivery only after section entry, response saving, attempt history/resume, and submission. Migration 005 is committed but NOT applied. No reviewed exams are published yet; question-type-specific controls, reviewed content, scoring, and comprehensive DB-backed lifecycle tests remain outstanding. Latest-head CI run #43 passed lint, typecheck, tests, and build.
 
 - **T-01:** PR #1 open.
 - **T-02:** PR #2 open; depends on PR #1.
