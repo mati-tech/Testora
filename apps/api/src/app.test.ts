@@ -64,7 +64,7 @@ describe("Testora API", () => {
     expect(response.body.learner.email).toBe("reader@example.com");
     expect(storedHash).toMatch(/^scrypt:/);
     expect(storedHash).not.toContain("a-secure-passphrase-2027");
-    expect(response.headers["set-cookie"][0]).toContain("HttpOnly");
+    expect(String(response.headers["set-cookie"])).toContain("HttpOnly");
     expect(query).toHaveBeenCalledWith(
       expect.stringContaining("INSERT INTO learner_sessions"),
       expect.arrayContaining(["learner-1", expect.any(String), expect.any(Date)]),
