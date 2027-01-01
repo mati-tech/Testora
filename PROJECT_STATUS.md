@@ -26,7 +26,7 @@ T-01 through T-04 are implemented in a dependent pull-request chain (#1 â†’ #2 â
 
 ## In flight
 
-- **T-05:** Initial API and responsive learner UI implemented on `feat/T-05-mock-exam-engine`, PR #5 open against T-04. Includes published exam catalogue, authenticated attempt start/load, per-section timers, safe question delivery only after section entry, response saving, attempt history/resume, accessible MCQ radio controls, and open-ended text responses. Migration 005 is committed but NOT applied. No reviewed exams are published yet; scoring, reviewed content, and full PostgreSQL-backed lifecycle/concurrency tests remain outstanding. Latest-head CI run #50 passed all four quality stages.
+- **T-05:** Initial API and responsive learner UI implemented on `feat/T-05-mock-exam-engine`, PR #5 open against T-04. Includes published exam catalogue, authenticated attempt start/load, per-section timers, safe question delivery only after section entry, response saving, attempt history/resume, accessible MCQ radio controls, and open-ended text responses. Migration 005 is committed but NOT applied. No reviewed exams are published yet; scoring, reviewed content, and full PostgreSQL-backed lifecycle/concurrency tests remain outstanding. Implementation/test head passed all four CI stages in run #50; subsequent documentation-only commits are being validated.
 
 - **T-01:** PR #1 open.
 - **T-02:** PR #2 open; depends on PR #1.
