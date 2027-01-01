@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock3, FileText, LockKeyhole, Play, Send, ShieldCheck } from "lucide-react";
 
 type Exam = { id: string; exam_number: number; title: string; format_version: string; section_count: number; duration_seconds: number };
