@@ -7,7 +7,7 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Where:** `apps/web/src/App.tsx`
 - **Risk:** Dashboard, skill lessons, and ten exam cards are currently a frontend preview; learner state and course content are not persisted.
 - **Fix idea:** Implement identity, curriculum APIs, practice attempts, and exam workflows in T-02 through T-05.
-- **Status:** Open
+- **Status:** Partially addressed in T-02 through T-04; full workflow still in progress.
 
 ## IMP-002 — Hosted database and API environment are not connected
 - **Severity:** High
@@ -28,7 +28,7 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Where:** `apps/api/src/routes/learner.ts`, learner_progress
 - **Risk:** Dashboard reads per-skill progress but there is not yet a lesson completion workflow to write verified progress.
 - **Fix idea:** Add progress writes as lessons and practice attempts are implemented in T-03 and T-04.
-- **Status:** Open · planned for T-03/T-04
+- **Status:** Addressed in source by T-04; hosted migration/deployment remain owner-gated
 
 ## IMP-005 — Dependency audit reports vulnerabilities
 - **Severity:** High
@@ -52,3 +52,10 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Fix idea:** Expand the curriculum against the current exam specification, add expert review, accessibility checks, and additional varied practice items.
 - **Status:** Open · curriculum expansion and content review
 \n\n## IMP-008 — Quick-check answer keys are exposed to the browser\n- **Severity:** Medium\n- **Where:** `apps/api/db/migrations/003_guided_curriculum.sql`, curriculum lesson API\n- **Risk:** T-03 lesson payloads include the correct answer index and rationale, so a learner can inspect the key before answering. This is acceptable only for low-stakes instructional quick checks, not secure assessment.\n- **Fix idea:** For scored practice, move grading fully server-side and return only correctness and feedback after submission; separate public lesson content from answer keys.\n- **Status:** Open · before high-stakes practice or mock exams\n
+
+## IMP-009 — Full mock exam workflow is not implemented
+- **Severity:** High
+- **Where:** `apps/api/src/routes/`, `apps/web/src/App.tsx`, exam schema
+- **Risk:** The ten mock exam cards remain placeholders; learners cannot start, time, answer, resume, or submit a full exam.
+- **Fix idea:** T-05 should add versioned exam blueprints, section timing, safe question delivery, response capture, attempt lifecycle, and tests before publishing reviewed original content.
+- **Status:** Open · next milestone T-05
