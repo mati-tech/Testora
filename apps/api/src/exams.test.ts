@@ -72,7 +72,8 @@ describe("mock exam API", () => {
   });
 
   it("saves a response only for an active, started, non-expired section", async () => {
-    const query = vi.fn(async (sql: string) => {
+    const query = vi.fn(async (sql: string, params?: unknown[]) => {
+      void params;
       if (sql.includes("SELECT learner_id FROM learner_sessions")) return { rows: [{ learner_id: "learner-1" }], rowCount: 1 };
       if (sql.includes("INSERT INTO responses")) return { rows: [{ id: "response-1" }], rowCount: 1 };
       return { rows: [], rowCount: 0 };
