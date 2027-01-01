@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import { createApp } from "./app.js";
+import type { Pool } from "pg";
+import { createHash } from "node:crypto";
+
+const token = "test-exam-session";
+const cookie = "testora_session=" + token;
+const tokenHash = createHash("sha256").update(token).digest("hex");
 
 describe("mock exam API", () => {
   it("does not expose a catalogue when the database is unavailable", async () => {
@@ -39,4 +45,48 @@ describe("mock exam API", () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("INVALID_ATTEMPT");
   });
+  it("requires authentication before returning exam history", async () => {
+    const query = vi.fn(async () => ({ rows: [], rowCount: 0 }));
+    const response = await request(createApp({ database: { query } as unknown as Pool }))
+      .get("/api/v1/exam-attempts");
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("returns only the authenticated learner's attempt", async () => {
+    const query = vi.fn(async (sql: string) => {
+      if (sql.includes("SELECT learner_id FROM learner_sessions")) return { rows: [{ learner_id: "learner-1" }], rowCount: 1 };
+      if (sql.includes("FROM exam_attempts a JOIN mock_exams")) return { rows: [{ id: "attempt-1", status: "in_progress", sections: [] }], rowCount: 1 };
+      return { rows: [], rowCount: 0 };
+    });
+    const response = await request(createApp({ database: { query } as unknown as Pool }))
+      .get("/api/v1/exam-attempts/00000000-0000-4000-8000-000000000001")
+      .set("Cookie", cookie);
+    expect(response.status).toBe(200);
+    expect(response.body.attempt.id).toBe("attempt-1");
+    const attemptQuery = query.mock.calls.find(([sql]) => String(sql).includes("FROM exam_attempts a JOIN mock_exams"));
+    expect(String(attemptQuery?.[0])).toContain("a.learner_id=$2");
+    expect(String(attemptQuery?.[0])).toContain("asx.started_at IS NOT NULL");
+    expect(String(attemptQuery?.[0])).not.toMatch(/answer_key|rubric/i);
+  });
+
+  it("saves a response only for an active, started, non-expired section", async () => {
+    const query = vi.fn(async (sql: string) => {
+      if (sql.includes("SELECT learner_id FROM learner_sessions")) return { rows: [{ learner_id: "learner-1" }], rowCount: 1 };
+      if (sql.includes("INSERT INTO responses")) return { rows: [{ id: "response-1" }], rowCount: 1 };
+      return { rows: [], rowCount: 0 };
+    });
+    const response = await request(createApp({ database: { query } as unknown as Pool }))
+      .put("/api/v1/exam-attempts/00000000-0000-4000-8000-000000000001/responses/00000000-0000-4000-8000-000000000002")
+      .set("Cookie", cookie)
+      .send({ response: "Choice B" });
+    expect(response.status).toBe(200);
+    expect(response.body.saved).toBe(true);
+    const saveCall = query.mock.calls.find(([sql]) => String(sql).includes("INSERT INTO responses"));
+    expect(String(saveCall?.[0])).toContain("x.started_at IS NOT NULL");
+    expect(String(saveCall?.[0])).toContain("make_interval");
+    expect(String(saveCall?.[0])).toContain("q.is_published=true");
+    expect(saveCall?.[1]).toEqual(expect.arrayContaining(["learner-1", '"Choice B"']));
+  });
+
 });
