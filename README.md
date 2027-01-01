@@ -7,8 +7,8 @@ Testora is a guided TOEFL iBT preparation platform. It helps learners understand
 ## What's in this repository
 
 - `apps/web`: responsive React + TypeScript + Vite frontend. It builds to static files for GitHub Pages and includes a dashboard preview, study roadmap, skill modules with eight original starter lessons, ten mock-exam slots, and an original interactive sample reading question.
-- `apps/api`: Express + TypeScript API for Render, with health/readiness endpoints, learner registration/login, session management, profile updates, and a learner dashboard.
-- `apps/api/db/migrations`: ordered PostgreSQL migrations. Migration 001 defines learning/exam entities; migration 002 adds password hashes, opaque sessions, and learner progress; migration 003 seeds the original starter curriculum (not yet applied to Neon).
+- `apps/api`: Express + TypeScript API for Render, with health/readiness endpoints, learner registration/login, session management, profile updates, curriculum delivery, saved practice attempts, idempotent lesson completion, and learner progress.
+- `apps/api/db/migrations`: ordered PostgreSQL migrations. Migration 001 defines learning/exam entities; migration 002 adds password hashes, opaque sessions, and learner progress; migration 003 seeds the original starter curriculum and migration 004 adds practice attempts and lesson completion (neither is applied to Neon).
 - `.github/workflows/ci.yml`: install, lint, typecheck, test, and build checks. T-02 PR #2 passed lint, typecheck, API tests, and build on its application-code commit; the latest documentation-only commit is awaiting CI.
 - `.github/workflows/deploy-pages.yml`: manual-only GitHub Pages deployment workflow.
 - `render.yaml`: Render service blueprint; it does not provision or change hosted services by itself.
@@ -47,7 +47,7 @@ No production frontend deployment has been run. The dedicated Neon project `test
 
 ## Current limitations
 
-This is the first application foundation, not a production-ready exam platform. T-02 account and dashboard code is implemented; migrations 001 and 002 have been applied to the dedicated Neon project and Render now has DATABASE_URL and WEB_ORIGIN configured (no T-02 deployment has been triggered). T-03 adds eight original starter lessons across four skills; migration 003 remains review-only. Learner progress is currently a read model; lesson-completion writes will be added with the curriculum/practice phases. Full lesson content, ten exam question sets, audio recording/storage, calibrated speaking/writing evaluation, and billing remain future tasks. The ten exam cards are roadmap placeholders; the T-03 lesson viewer is available in source but awaits migration 003 and deployment.
+This is the first application foundation, not a production-ready exam platform. T-02 account and dashboard code is implemented; migrations 001 and 002 have been applied to the dedicated Neon project and Render now has DATABASE_URL and WEB_ORIGIN configured (no T-02 deployment has been triggered). T-03 adds eight original starter lessons across four skills; migration 003 remains review-only. T-04 adds authenticated saved quick-check attempts and idempotent lesson completion with per-skill progress updates; migration 004 remains review-only. No T-04 deployment has occurred. Full lesson content, ten exam question sets, audio recording/storage, calibrated speaking/writing evaluation, and billing remain future tasks. The ten exam cards are roadmap placeholders; the T-03 lesson viewer is available in source but awaits migration 003 and deployment.
 
 ## Content and scoring integrity
 
