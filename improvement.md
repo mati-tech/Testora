@@ -58,4 +58,4 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Where:** `apps/api/src/routes/`, `apps/web/src/App.tsx`, exam schema
 - **Risk:** The ten mock exam cards remain placeholders; learners cannot start, time, answer, resume, or submit a full exam.
 - **Fix idea:** T-05 should add versioned exam blueprints, section timing, safe question delivery, response capture, attempt lifecycle, and tests before publishing reviewed original content.
-- **Status:** Open · next milestone T-05
+- **Status:** Partially addressed in T-05 API branch; learner UI, published exam content, and end-to-end coverage remain open
