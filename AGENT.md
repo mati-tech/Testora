@@ -12,9 +12,9 @@ Build Testora, a TOEFL iBT preparation platform for learners who need a guided p
 |---|---|---|
 | Product and engineering plan | ✅ | `masterplan.md`, `AGENT.md` |
 | Web application foundation | 🟡 | `apps/web/src/App.tsx`, `apps/web/src/styles.css` |
-| API, learner identity, dashboard, curriculum | 🟡 | `apps/api/src/app.ts`, `apps/api/src/routes/learner.ts`, `apps/api/src/routes/curriculum.ts` |
+| API, learner identity, dashboard, curriculum, practice progress | 🟡 | `apps/api/src/app.ts`, `apps/api/src/routes/learner.ts`, `apps/api/src/routes/curriculum.ts`, `apps/api/src/routes/practice.ts` |
 | Shared domain package | ❌ | Planned; current API contracts are local |
-| PostgreSQL schema, learner migrations, starter curriculum | 🟡 | `apps/api/db/migrations/` |
+| PostgreSQL schema, learner migrations, starter curriculum, practice progress | 🟡 | `apps/api/db/migrations/` |
 | CI quality workflow | ✅ | `.github/workflows/ci.yml` |
 | Production integrations | ❌ | Owner configuration required |
 
