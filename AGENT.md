@@ -79,9 +79,9 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 - **Accept:** install, lint, typecheck, tests, and build pass; web build is static and Pages-base-path aware; API health endpoint works; docs are current; PR opened. **CI passed** on head `4bd579de1e90cc0f0a9ad5b345972f855e119d25`.
 
 ### T-02 — Learner identity and dashboard
-- **Status:** Implemented on feat/T-02-learner-accounts; PR pending review. Hosted migration/configuration still gated.
+- **Status:** Implemented · PR #2 ready for owner review · CI green. Hosted migration/configuration still gated.
 - **Description:** Add secure learner registration/login, profile, dashboard, and progress model.
-- **Accept:** registration/login validation, HttpOnly sessions, profile update, authenticated dashboard queries, and readiness checks are covered by API tests. End-to-end hosted auth awaits the approved migration and Render environment configuration.
+- **Accept:** registration/login validation, HttpOnly sessions, profile update, authenticated dashboard queries, and readiness checks are covered by API tests. CI run 14 passed on head 28d2a1f80a189bfb1686b6b64273f5daa9d6803b. End-to-end hosted auth awaits the approved migration and Render environment configuration.
 
 ### T-03 — Guided learning curriculum
 - **Status:** Planned
