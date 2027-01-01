@@ -52,4 +52,4 @@ T-01 through T-04 are implemented in a dependent pull-request chain (#1 â†’ #2 â
 
 ## Next
 
-Continue T-05 by adding question-type-specific response controls, reviewed original exam content, and comprehensive database-backed lifecycle/timing tests. Keep all mock exam content original or appropriately licensed and label any future scores as unofficial estimates. Hosted migration and deployment remain owner-gated.
+Continue T-05 with PostgreSQL-backed lifecycle/timing/concurrency tests, then plan reviewed original exam content and scoring/review workflows. Keep all mock exam content original or appropriately licensed and label any future scores as unofficial estimates. Hosted migration and deployment remain owner-gated.
