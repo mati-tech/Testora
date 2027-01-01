@@ -23,6 +23,7 @@ Build Testora, a TOEFL iBT preparation platform for learners who need a guided p
 - **Frontend:** React + TypeScript + Vite, static build to GitHub Pages. Use `VITE_API_BASE_URL` for the public API origin and configure Vite's base path for the repository Pages URL.
 - **Backend:** Node.js + TypeScript + Express on Render. The backend is the only component allowed to access database credentials.
 - **Database:** Neon PostgreSQL. Keep SQL migrations in version control; do not run them against hosted databases without approval.
+- **Build dependency placement:** Vite and its React plugin are root-level dev dependencies so the config and plugin resolve the same Vite type definitions in the npm workspace.
 - **Rejected alternatives:** Next.js full-stack hosting was rejected because GitHub Pages cannot run its server runtime. Supabase was rejected because the owner explicitly selected Neon and Render. Astro was rejected because the product needs rich interactive exam workflows.
 - **Testing/tooling:** npm workspaces, Vitest, ESLint, TypeScript, GitHub Actions, Docker for API packaging.
 
@@ -75,7 +76,7 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 ### T-01 — Application foundation
 - **Status:** In review · feat/T-01-platform-foundation · 2027-01-01
 - **Description:** Establish the npm workspace, responsive React learning portal, Express API health/readiness endpoints, initial database migration, Dockerfile, and CI.
-- **Accept:** install succeeds; lint, typecheck, tests, and build pass; web build is static and Pages-base-path aware; API health endpoint works; docs are current; PR opened. The first CI attempt exposed a missing-lockfile cache configuration, which was corrected. The second run reached lint and found one unused error-middleware parameter, now corrected; CI rerun pending.
+- **Accept:** install succeeds; lint, typecheck, tests, and build pass; web build is static and Pages-base-path aware; API health endpoint works; docs are current; PR opened. CI lint now passes. Typecheck exposed duplicate Vite type definitions; Vite and its plugin are being hoisted to the root workspace to resolve the mismatch.
 
 ### T-02 — Learner identity and dashboard
 - **Status:** Planned

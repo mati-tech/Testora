@@ -18,7 +18,7 @@ The first application foundation is on the T-01 feature branch and ready for rev
 
 ## In flight
 
-- **T-01:** First CI run was blocked by the npm cache expecting a lockfile; after removing that cache setting, the next run reached lint and failed on one unused Express middleware parameter. That parameter is now explicitly consumed; a fresh CI run is pending.
+- **T-01:** CI lint passes. Typecheck exposed duplicate Vite type definitions between the root plugin and app-local Vite install. Moving Vite and the React plugin to the root workspace; next CI run will verify.
 
 ## Known limitations
 
@@ -36,4 +36,4 @@ The first application foundation is on the T-01 feature branch and ready for rev
 
 ## Next
 
-Verify the corrected T-01 CI run; then review and merge the foundation before implementing T-02 learner identity and persisted dashboard state.
+Verify the next T-01 CI run; then review and merge the foundation before implementing T-02 learner identity and persisted dashboard state.
