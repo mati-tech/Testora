@@ -9,5 +9,6 @@ Notable user-facing changes, grouped by reviewed project increments.
 - Added an initial PostgreSQL schema migration for learners, lessons, mock exams, questions, attempts, and responses.
 - Added CI checks, a manual-only GitHub Pages deployment workflow, and local development instructions.
 - Corrected the GitHub Actions Node setup to run without an npm cache dependency on a lockfile.
+- Fixed the unused Express error-middleware parameter found by CI lint.
 
 This is a development preview. It does not yet provide authentication, persisted learner data, complete exams, or official TOEFL scoring.

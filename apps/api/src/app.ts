@@ -10,5 +10,5 @@ export function createApp(){
  app.get("/readyz",(_req,res)=>{const configured=Boolean(process.env.DATABASE_URL);res.status(configured?200:503).json({status:configured?"configured":"needs_configuration",database:configured?"configured":"not_configured"});});
  app.get("/api/v1/meta",(_req,res)=>res.json({name:"Testora API",version:"0.1.0",scoring:"practice_estimates_only",examContent:"not_yet_published"}));
  app.use((_req,res)=>res.status(404).json({error:{code:"NOT_FOUND",message:"The requested resource was not found."}}));
- const errors:ErrorRequestHandler=(error,_req,res,_next)=>{if(env.NODE_ENV!=="production")console.error(error);res.status(500).json({error:{code:"INTERNAL_ERROR",message:"An unexpected error occurred."}});}; app.use(errors); return app;
+ const errors:ErrorRequestHandler=(error,_req,res,_next)=>{void _next;if(env.NODE_ENV!=="production")console.error(error);res.status(500).json({error:{code:"INTERNAL_ERROR",message:"An unexpected error occurred."}});}; app.use(errors); return app;
 }

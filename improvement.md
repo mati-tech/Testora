@@ -13,7 +13,7 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Severity:** Medium
 - **Where:** GitHub Pages, Render, Neon
 - **Risk:** Deployment URLs, environment variables, database branch, and hosted schema have not been inspected or verified.
-- **Fix idea:** Inspect existing service configuration with owner-connected integrations; document exact required settings before any production change.
+- **Fix idea:** Confirm the intended Neon project and configure hosted service variables only after owner approval.
 - **Status:** Open · owner review required
 
 ## IMP-003 — Exam content and scoring calibration are not yet available
@@ -29,3 +29,10 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Risk:** Readiness currently checks whether `DATABASE_URL` is present, not whether Neon is reachable.
 - **Fix idea:** Add a bounded PostgreSQL connection check and health semantics with integration tests when the database layer is introduced.
 - **Status:** Open · planned for T-02
+
+## IMP-005 — Dependency audit reports vulnerabilities
+- **Severity:** High
+- **Where:** npm workspace dependency graph
+- **Risk:** The initial CI install reported seven npm audit findings (three moderate, one high, three critical). The install output did not identify affected packages.
+- **Fix idea:** Run a full `npm audit --json`, identify direct versus transitive findings, and update or pin affected dependencies without blindly applying breaking upgrades.
+- **Status:** Open · security review required

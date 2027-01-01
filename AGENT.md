@@ -75,7 +75,7 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 ### T-01 — Application foundation
 - **Status:** In review · feat/T-01-platform-foundation · 2027-01-01
 - **Description:** Establish the npm workspace, responsive React learning portal, Express API health/readiness endpoints, initial database migration, Dockerfile, and CI.
-- **Accept:** install succeeds; lint, typecheck, tests, and build pass; web build is static and Pages-base-path aware; API health endpoint works; docs are current; PR opened. The first CI attempt exposed a missing-lockfile cache configuration and the workflow has been corrected; rerun is pending.
+- **Accept:** install succeeds; lint, typecheck, tests, and build pass; web build is static and Pages-base-path aware; API health endpoint works; docs are current; PR opened. The first CI attempt exposed a missing-lockfile cache configuration, which was corrected. The second run reached lint and found one unused error-middleware parameter, now corrected; CI rerun pending.
 
 ### T-02 — Learner identity and dashboard
 - **Status:** Planned
