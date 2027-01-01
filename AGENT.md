@@ -94,9 +94,10 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 - **Accept:** Input validation, authentication, grading, persistence, duplicate-completion protection, and API behavior are covered by tests. This is instructional lesson practice, not a full question bank or exam engine.
 
 ### T-05 — Mock exam experience
-- **Status:** Next · planned
-- **Description:** Build ten configurable full-length mock exam blueprints with section timing, audio, response capture, and submission.
-- **Accept:** exam flow is end-to-end tested; content completeness and rights are reviewed; no official-score claims.
+- **Status:** In progress · `feat/T-05-mock-exam-engine` · PR pending
+- **Description:** Build secure exam catalogue and authenticated attempt lifecycle, section timing, private answer keys, response capture, and submission.
+- **Implemented in current branch:** published-exam catalogue; authenticated attempt creation; per-section attempt records; question delivery without answer keys; response persistence with section timeout checks; idempotent submission endpoint; migration 005. The learner-facing exam UI and reviewed exam content are not yet implemented.
+- **Accept:** API and UI exam flow are end-to-end tested; answer keys remain server-side; content completeness and rights are reviewed; no official-score claims. Migration 005 and deployment remain owner-gated.
 
 ### T-06 — Writing and speaking feedback
 - **Status:** Planned
