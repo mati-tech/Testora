@@ -55,8 +55,9 @@ export function examRouter(db: Queryable | null): Router {
           "INSERT INTO exam_attempt_sections (attempt_id,section_id) SELECT $1,id FROM exam_sections WHERE exam_id=$2 ORDER BY position",
           [attempt.rows[0]?.id, examId.data],
         );
+        const firstSection = await client.query<{ id: string }>("SELECT id FROM exam_sections WHERE exam_id=$1 ORDER BY position LIMIT 1", [examId.data]);
         await client.query("COMMIT");
-        response.status(201).json({ attempt: { id: attempt.rows[0]?.id, status: "in_progress", startedAt: attempt.rows[0]?.started_at } });
+        response.status(201).json({ attempt: { id: attempt.rows[0]?.id, status: "in_progress", startedAt: attempt.rows[0]?.started_at, firstSectionId: firstSection.rows[0]?.id ?? null } });
       } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }
     } catch { response.status(500).json({ error: { code: "EXAM_START_FAILED", message: "The exam could not be started." } }); }
   });
@@ -69,7 +70,7 @@ export function examRouter(db: Queryable | null): Router {
       const learnerId = await learner(request);
       if (!learnerId) { response.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Sign in to view this attempt." } }); return; }
       const attempt = await db.query(
-        "SELECT a.id,a.status,a.started_at,a.submitted_at,e.title,e.exam_number,COALESCE(json_agg(json_build_object('id',s.id,'skill',s.skill,'position',s.position,'durationSeconds',s.duration_seconds,'startedAt',asx.started_at,'submittedAt',asx.submitted_at,'questions',(SELECT COALESCE(json_agg(json_build_object('id',q.id,'type',q.question_type,'prompt',q.prompt,'points',q.points,'position',q.position) ORDER BY q.position),'[]'::json) FROM questions q WHERE q.section_id=s.id AND q.is_published=true),'responses',(SELECT COALESCE(json_agg(json_build_object('questionId',r.question_id,'response',r.response) ORDER BY r.question_id),'[]'::json) FROM responses r WHERE r.attempt_id=a.id AND r.question_id IN (SELECT id FROM questions WHERE section_id=s.id))) ORDER BY s.position) FILTER (WHERE s.id IS NOT NULL),'[]'::json) AS sections FROM exam_attempts a JOIN mock_exams e ON e.id=a.exam_id LEFT JOIN exam_attempt_sections asx ON asx.attempt_id=a.id LEFT JOIN exam_sections s ON s.id=asx.section_id WHERE a.id=$1 AND a.learner_id=$2 GROUP BY a.id,e.id",
+        "SELECT a.id,a.status,a.started_at,a.submitted_at,e.title,e.exam_number,COALESCE(json_agg(json_build_object('id',s.id,'skill',s.skill,'position',s.position,'durationSeconds',s.duration_seconds,'startedAt',asx.started_at,'submittedAt',asx.submitted_at,'questions',(SELECT COALESCE(json_agg(json_build_object('id',q.id,'type',q.question_type,'prompt',q.prompt,'points',q.points,'position',q.position) ORDER BY q.position),'[]'::json) FROM questions q WHERE q.section_id=s.id AND q.is_published=true AND asx.started_at IS NOT NULL),'responses',(SELECT COALESCE(json_agg(json_build_object('questionId',r.question_id,'response',r.response) ORDER BY r.question_id),'[]'::json) FROM responses r WHERE r.attempt_id=a.id AND r.question_id IN (SELECT id FROM questions WHERE section_id=s.id) AND asx.started_at IS NOT NULL)) ORDER BY s.position) FILTER (WHERE s.id IS NOT NULL),'[]'::json) AS sections FROM exam_attempts a JOIN mock_exams e ON e.id=a.exam_id LEFT JOIN exam_attempt_sections asx ON asx.attempt_id=a.id LEFT JOIN exam_sections s ON s.id=asx.section_id WHERE a.id=$1 AND a.learner_id=$2 GROUP BY a.id,e.id",
         [parsed.data, learnerId],
       );
       if (!attempt.rows[0]) { response.status(404).json({ error: { code: "ATTEMPT_NOT_FOUND", message: "This exam attempt was not found." } }); return; }
