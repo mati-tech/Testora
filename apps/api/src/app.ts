@@ -4,6 +4,7 @@ import helmet from "helmet";
 import { z } from "zod";
 import { database, checkDatabase } from "./lib/database.js";
 import { learnerRouter } from "./routes/learner.js";
+import { curriculumRouter } from "./routes/curriculum.js";
 import type { Pool } from "pg";
 
 const envSchema = z.object({
@@ -36,6 +37,7 @@ export function createApp(options: { database?: Pool | null } = {}) {
   });
   app.get("/api/v1/meta", (_request, response) => response.json({ name: "Testora API", version: "0.2.0", scoring: "practice_estimates_only", examContent: "not_yet_published" }));
   app.use("/api/v1", learnerRouter(db));
+  app.use("/api/v1", curriculumRouter(db));
   app.use((_request, response) => response.status(404).json({ error: { code: "NOT_FOUND", message: "The requested resource was not found." } }));
 
   const errors: ErrorRequestHandler = (error, _request, response, _next) => {
