@@ -71,7 +71,7 @@ export function examRouter(db: Queryable | null): Router {
         const firstSection = await client.query<{ id: string }>("SELECT id FROM exam_sections WHERE exam_id=$1 ORDER BY position LIMIT 1", [examId.data]);
         await client.query("COMMIT");
         response.status(201).json({ attempt: { id: attempt.rows[0]?.id, status: "in_progress", startedAt: attempt.rows[0]?.started_at, firstSectionId: firstSection.rows[0]?.id ?? null } });
-      } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }
+      } catch { await client.query("ROLLBACK"); throw new Error("Exam attempt transaction failed."); } finally { client.release(); }
     } catch { response.status(500).json({ error: { code: "EXAM_START_FAILED", message: "The exam could not be started." } }); }
   });
 
