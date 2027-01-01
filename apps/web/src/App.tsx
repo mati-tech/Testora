@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AuthPanel } from "./components/AuthPanel";
 import { CurriculumPanel } from "./components/CurriculumPanel";
 import { ExamPanel } from "./components/ExamPanel";
-import { Activity, ArrowRight, AudioLines, BookOpen, Check, ChevronDown, Clock3, Compass, FileText, GraduationCap, Headphones, LayoutDashboard, LockKeyhole, Menu, Mic2, PenLine, Search, ShieldCheck, Sparkles, Target, TrendingUp, X } from "lucide-react";
+import { Activity, ArrowRight, AudioLines, BookOpen, Check, ChevronDown, Clock3, Compass, FileText, GraduationCap, Headphones, LayoutDashboard, Menu, Mic2, PenLine, Search, Sparkles, Target, TrendingUp, X } from "lucide-react";
 
 type Page = "Overview" | "Study plan" | "Reading" | "Listening" | "Writing" | "Speaking" | "Mock exams";
 type Learner = { id: string; email: string; displayName: string; createdAt: string };
@@ -14,7 +14,6 @@ const skills = [
  {name:"Writing",description:"Organize clear responses and express ideas naturally.",icon:PenLine,tone:"peach",lessons:"6 lessons",duration:"1h 50m"},
  {name:"Speaking",description:"Practice speaking clearly, fluently, and with purpose.",icon:Mic2,tone:"blue",lessons:"6 lessons",duration:"1h 45m"}
 ];
-const exams=Array.from({length:10},(_,i)=>({number:i+1,available:i===0}));
 const sampleAnswers=["They reduce the cost of public transport.","They create opportunities for neighbors to connect.","They eliminate the need for city parks.","They prevent all forms of urban flooding."];
 
 export default function App(){
