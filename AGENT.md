@@ -12,9 +12,9 @@ Build Testora, a TOEFL iBT preparation platform for learners who need a guided p
 |---|---|---|
 | Product and engineering plan | ✅ | `masterplan.md`, `AGENT.md` |
 | Web application foundation | 🟡 | `apps/web/src/App.tsx`, `apps/web/src/styles.css` |
-| API, learner identity, dashboard, curriculum | 🟡 | `apps/api/src/app.ts`, `apps/api/src/routes/learner.ts`, `apps/api/src/routes/curriculum.ts` |
+| API, learner identity, dashboard, curriculum, practice progress | 🟡 | `apps/api/src/app.ts`, `apps/api/src/routes/learner.ts`, `apps/api/src/routes/curriculum.ts`, `apps/api/src/routes/practice.ts` |
 | Shared domain package | ❌ | Planned; current API contracts are local |
-| PostgreSQL schema, learner migrations, starter curriculum | 🟡 | `apps/api/db/migrations/` |
+| PostgreSQL schema, learner migrations, starter curriculum, practice progress | 🟡 | `apps/api/db/migrations/` |
 | CI quality workflow | ✅ | `.github/workflows/ci.yml` |
 | Production integrations | ❌ | Owner configuration required |
 
@@ -89,12 +89,12 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 - **Accept:** Eight starter lessons are served from published curriculum rows; module and lesson APIs validate inputs and are covered by tests. Hosted migration 003 and deployment remain owner-gated.
 
 ### T-04 — Practice engine
-- **Status:** Planned
-- **Description:** Add question bank, practice activities, saved attempts, timers, and deterministic grading for objective items.
-- **Accept:** attempt lifecycle and scoring are tested; interrupted attempts behave predictably.
+- **Status:** Implemented on `feat/T-04-practice-progress` · PR #4 open · CI passed.
+- **Description:** Persist signed-in learner quick-check attempts, grade objective items from published lesson answer keys, and record idempotent lesson completion with per-skill progress updates.
+- **Accept:** Input validation, authentication, grading, persistence, duplicate-completion protection, and API behavior are covered by tests. This is instructional lesson practice, not a full question bank or exam engine.
 
 ### T-05 — Mock exam experience
-- **Status:** Planned
+- **Status:** Next · planned
 - **Description:** Build ten configurable full-length mock exam blueprints with section timing, audio, response capture, and submission.
 - **Accept:** exam flow is end-to-end tested; content completeness and rights are reviewed; no official-score claims.
 

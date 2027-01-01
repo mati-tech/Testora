@@ -1,17 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, LoaderCircle } from "lucide-react";
 
 type Practice = { prompt: string; options: string[]; correctIndex: number; rationale: string };
 type Lesson = { slug: string; title: string; content: { summary: string; body: string; objectives: string[]; practice: Practice } };
-type Props = { apiBase: string | undefined; skill: string; onBack: () => void };
+type Props = { apiBase: string | undefined; skill: string; isAuthenticated: boolean; onProgressChanged: () => void; onBack: () => void };
 const slugs: Record<string, string> = { Reading: "reading", Listening: "listening", Writing: "writing", Speaking: "speaking" };
 
-export function CurriculumPanel({ apiBase, skill, onBack }: Props) {
+export function CurriculumPanel({ apiBase, skill, isAuthenticated, onProgressChanged, onBack }: Props) {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [selected, setSelected] = useState(0);
   const [answer, setAnswer] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [completed, setCompleted] = useState(false);
+  const startedAt = useRef(Date.now());
 
   useEffect(() => {
     let active = true;
@@ -32,18 +36,69 @@ export function CurriculumPanel({ apiBase, skill, onBack }: Props) {
           setLessons(data.lessons);
           setSelected(0);
           setAnswer(null);
+          setFeedback(null);
+          setCompleted(false);
+          startedAt.current = Date.now();
         }
       })
-      .catch(() => {
-        if (active) setError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      .catch(() => { if (active) setError(true); })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [apiBase, skill]);
 
   const lesson = lessons[selected];
+  const chooseLesson = (index: number) => {
+    setSelected(index);
+    setAnswer(null);
+    setFeedback(null);
+    setCompleted(false);
+    startedAt.current = Date.now();
+  };
+
+  const saveAnswer = async () => {
+    if (!apiBase || !lesson || answer === null || !isAuthenticated) return;
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const response = await fetch(apiBase + "/api/v1/lessons/" + encodeURIComponent(lesson.slug) + "/attempts", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ selectedIndex: answer, durationSeconds: Math.min(7200, Math.floor((Date.now() - startedAt.current) / 1000)) }),
+      });
+      const data = await response.json() as { attempt?: { correct: boolean }; error?: { message: string } };
+      if (!response.ok || !data.attempt) throw new Error(data.error?.message ?? "Answer could not be saved.");
+      setFeedback(data.attempt.correct ? "Correct — your answer has been saved." : "Answer saved. Review the explanation and try another lesson.");
+    } catch (cause) {
+      setFeedback(cause instanceof Error ? cause.message : "Answer could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const completeLesson = async () => {
+    if (!apiBase || !lesson || !isAuthenticated) return;
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const minutesSpent = Math.min(600, Math.floor((Date.now() - startedAt.current) / 60000));
+      const response = await fetch(apiBase + "/api/v1/lessons/" + encodeURIComponent(lesson.slug) + "/complete", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ minutesSpent }),
+      });
+      const data = await response.json() as { completed?: boolean; newlyCompleted?: boolean; error?: { message: string } };
+      if (!response.ok || !data.completed) throw new Error(data.error?.message ?? "Completion could not be saved.");
+      setCompleted(true);
+      setFeedback(data.newlyCompleted ? "Lesson completed and progress saved." : "This lesson was already marked complete.");
+      onProgressChanged();
+    } catch (cause) {
+      setFeedback(cause instanceof Error ? cause.message : "Completion could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <section className="panel curriculum-panel">
@@ -67,7 +122,7 @@ export function CurriculumPanel({ apiBase, skill, onBack }: Props) {
         <>
           <div className="lesson-tabs" aria-label="Lessons">
             {lessons.map((item, index) => (
-              <button key={item.slug} className={selected === index ? "active" : ""} onClick={() => { setSelected(index); setAnswer(null); }}>
+              <button key={item.slug} className={selected === index ? "active" : ""} onClick={() => chooseLesson(index)}>
                 <span>{index + 1}</span>{item.title}
               </button>
             ))}
@@ -84,7 +139,7 @@ export function CurriculumPanel({ apiBase, skill, onBack }: Props) {
               <h4>{lesson.content.practice.prompt}</h4>
               <div className="lesson-options">
                 {lesson.content.practice.options.map((option, index) => (
-                  <button key={option} className={answer === index ? "selected" : ""} onClick={() => setAnswer(index)}>
+                  <button key={option} className={answer === index ? "selected" : ""} onClick={() => { setAnswer(index); setFeedback(null); }}>
                     <b>{String.fromCharCode(65 + index)}</b>{option}
                   </button>
                 ))}
@@ -94,11 +149,16 @@ export function CurriculumPanel({ apiBase, skill, onBack }: Props) {
                   <CheckCircle2 size={16} />{answer === lesson.content.practice.correctIndex ? "Correct. " : "Not quite. "}{lesson.content.practice.rationale}
                 </p>
               )}
+              {isAuthenticated ? (
+                <button className="button outline" disabled={answer === null || saving} onClick={() => void saveAnswer()}>{saving ? "Saving…" : "Save answer"}</button>
+              ) : <p className="lesson-summary">Sign in to save practice answers and track progress.</p>}
+              {feedback && <p className="lesson-summary" role="status">{feedback}</p>}
             </div>
           </article>
           <div className="lesson-controls">
             <span>{selected + 1} / {lessons.length} lessons</span>
-            <button className="button primary" disabled={selected === lessons.length - 1} onClick={() => { setSelected((value) => value + 1); setAnswer(null); }}>
+            {isAuthenticated && <button className="button outline" disabled={saving || completed} onClick={() => void completeLesson()}>{completed ? "Completed" : saving ? "Saving…" : "Mark complete"}</button>}
+            <button className="button primary" disabled={selected === lessons.length - 1} onClick={() => chooseLesson(selected + 1)}>
               Next lesson <ArrowRight size={15} />
             </button>
           </div>

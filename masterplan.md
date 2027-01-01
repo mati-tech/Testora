@@ -21,7 +21,7 @@
 
 - **Web:** React, TypeScript, Vite, accessible CSS; static GitHub Pages build with repository base path.
 - **API:** Node.js, TypeScript, Express, validation, structured errors; hosted on Render using the Dockerfile and `render.yaml` blueprint. Learner credentials are scrypt-hashed and sessions are opaque, HttpOnly cookies backed by hashed tokens in PostgreSQL.
-- **Data:** Neon PostgreSQL. SQL migrations are version-controlled and reviewed; never apply to hosted production without owner approval. T-02 adds learner sessions and per-skill progress summaries. T-03 adds versioned published curriculum modules and lesson content with original quick-check questions.
+- **Data:** Neon PostgreSQL. SQL migrations are version-controlled and reviewed; never apply to hosted production without owner approval. T-02 adds learner sessions and per-skill progress summaries. T-03 adds versioned published curriculum modules and lesson content with original quick-check questions. T-04 adds authenticated lesson attempt records, deterministic quick-check grading, idempotent completion records, and learner progress updates. Its CI passed on PR #4; the PR remains open in the dependent chain.
 - **Tests:** Vitest for API and future web/shared logic.
 - **CI:** GitHub Actions runs install, lint, typecheck, tests, and build. A separate manual-only Pages workflow is available for owner-triggered deployment.
 - **Local development:** npm workspaces: `apps/web` and `apps/api`; introduce a shared package when shared runtime contracts are needed.
@@ -37,3 +37,4 @@ The initial implementation is a development foundation, not a production-ready e
 ## Collaboration
 
 Follow `AGENT.md`, `improvement.md`, and `PROJECT_STATUS.md` before each session. Work one task per feature branch and PR, use Conventional Commits, keep changes cohesive, and update every affected Markdown document in place.
+\n\n### T-04 — Practice and learner progress\n\n- Persist each signed-in learner's lesson quick-check answer, correctness, duration, and timestamp.\n- Record lesson completion once per learner/lesson; update per-skill completion and study-time summaries only on the first completion.\n- Keep the initial scope to instructional multiple-choice quick checks; it is not a full TOEFL question bank or mock exam.\n- Migration 004 remains a reviewed artifact until the owner approves applying it to Neon.\n
