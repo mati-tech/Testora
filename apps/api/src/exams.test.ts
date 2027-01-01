@@ -20,7 +20,13 @@ describe("mock exam API", () => {
     expect(response.status).toBe(503);
   });
 
-  it("validates section identifiers before database access", async () => {\n    const response = await request(createApp({ database: null })).post("/api/v1/exam-attempts/no/sections/no/start");\n    expect(response.status).toBe(400);\n    expect(response.body.error.code).toBe("INVALID_SECTION");\n  });\n\n  it("rejects malformed response payloads before database access", async () => {
+  it("validates section identifiers before database access", async () => {
+    const response = await request(createApp({ database: null })).post("/api/v1/exam-attempts/no/sections/no/start");
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("INVALID_SECTION");
+  });
+
+  it("rejects malformed response payloads before database access", async () => {
     const response = await request(createApp({ database: null }))
       .put("/api/v1/exam-attempts/00000000-0000-4000-8000-000000000001/responses/00000000-0000-4000-8000-000000000002")
       .send({ unexpected: true });
