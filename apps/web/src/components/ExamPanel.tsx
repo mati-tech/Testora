@@ -68,20 +68,26 @@ export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error?.message ?? "Could not start this exam.");
       const attemptId = data.attempt.id as string;
-      const loaded = await fetch(`${apiBase}/api/v1/exam-attempts/${attemptId}`, { credentials:"include" });
-      const payload = await loaded.json();
-      if (!loaded.ok) throw new Error(payload.error?.message ?? "Could not open this attempt.");
-      const next = payload.attempt as Attempt;
-      setAttempt(next); setSectionIndex(0); setAnswers(Object.fromEntries(next.sections.flatMap(s => s.responses.map(r => [r.questionId, typeof r.response === "string" ? r.response : JSON.stringify(r.response)]))));
-      setSaved(Object.fromEntries(next.sections.flatMap(s => s.responses.map(r => [r.questionId,true]))));
-      if (next.sections[0]) await startSection(next.id, next.sections[0].id);
+      if (data.attempt.firstSectionId) {
+        await startSection(attemptId, data.attempt.firstSectionId as string);
+      } else {
+        const loaded = await fetch(`${apiBase}/api/v1/exam-attempts/${attemptId}`, { credentials:"include" });
+        const payload = await loaded.json();
+        if (!loaded.ok) throw new Error(payload.error?.message ?? "Could not open this attempt.");
+        setAttempt(payload.attempt as Attempt);
+      }
+      setSectionIndex(0);
+
     } catch (e) { setError(e instanceof Error ? e.message : "Could not start the exam."); }
   };
   const startSection = async (attemptId: string, sectionId: string) => {
     const response = await fetch(`${apiBase}/api/v1/exam-attempts/${attemptId}/sections/${sectionId}/start`, { method:"POST", credentials:"include" });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error?.message ?? "Could not start section.");
-    setAttempt(current => current ? { ...current, sections: current.sections.map(s => s.id===sectionId ? { ...s, startedAt:data.startedAt } : s) } : current);
+    const loaded = await fetch(`${apiBase}/api/v1/exam-attempts/${attemptId}`, { credentials:"include" });
+    const payload = await loaded.json();
+    if (!loaded.ok) throw new Error(payload.error?.message ?? "Could not load section questions.");
+    setAttempt(payload.attempt as Attempt);
   };
   const saveAnswer = async (questionId: string) => {
     if (!attempt) return;
