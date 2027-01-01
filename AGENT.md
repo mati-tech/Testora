@@ -15,7 +15,7 @@ Build Testora, a TOEFL iBT preparation platform for learners who need a guided p
 | API health and metadata | 🟡 | `apps/api/src/app.ts`, `apps/api/src/index.ts` |
 | Shared domain package | ❌ | Planned; current API contracts are local |
 | Initial database schema | 🟡 | `apps/api/db/migrations/001_initial_schema.sql` |
-| CI quality workflow | 🟡 | `.github/workflows/ci.yml` |
+| CI quality workflow | ✅ | `.github/workflows/ci.yml` |
 | Production integrations | ❌ | Owner configuration required |
 
 ## 3. Architecture
@@ -74,9 +74,9 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 ## 8. Task backlog
 
 ### T-01 — Application foundation
-- **Status:** In review · feat/T-01-platform-foundation · 2027-01-01
+- **Status:** In review · PR #1 · 2027-01-01
 - **Description:** Establish the npm workspace, responsive React learning portal, Express API health/readiness endpoints, initial database migration, Dockerfile, and CI.
-- **Accept:** install succeeds; lint, typecheck, tests, and build pass; web build is static and Pages-base-path aware; API health endpoint works; docs are current; PR opened. CI lint now passes. Typecheck exposed duplicate Vite type definitions; Vite and its plugin are being hoisted to the root workspace to resolve the mismatch.
+- **Accept:** install, lint, typecheck, tests, and build pass; web build is static and Pages-base-path aware; API health endpoint works; docs are current; PR opened. **CI passed** on head `4bd579de1e90cc0f0a9ad5b345972f855e119d25`.
 
 ### T-02 — Learner identity and dashboard
 - **Status:** Planned

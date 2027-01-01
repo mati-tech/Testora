@@ -11,5 +11,6 @@ Notable user-facing changes, grouped by reviewed project increments.
 - Corrected the GitHub Actions Node setup to run without an npm cache dependency on a lockfile.
 - Fixed the unused Express error-middleware parameter found by CI lint.
 - Consolidated Vite and the React plugin at the workspace root to avoid duplicate Vite type definitions.
+- Verified green CI for lint, typecheck, tests, and build on PR #1.
 
 This is a development preview. It does not yet provide authentication, persisted learner data, complete exams, or official TOEFL scoring.

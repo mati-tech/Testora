@@ -5,7 +5,7 @@
 
 ## Snapshot
 
-The first application foundation is on the T-01 feature branch and ready for review. The product is a working UI/API scaffold, not yet a production-ready learning platform.
+T-01 is implemented on the feature branch and its GitHub Actions CI is green. The pull request is ready for owner review. The product is a working UI/API scaffold, not yet a production-ready learning platform.
 
 ## What works in the codebase
 
@@ -14,11 +14,11 @@ The first application foundation is on the T-01 feature branch and ready for rev
 - Initial Neon-compatible PostgreSQL schema migration (not applied to any hosted database).
 - Dockerfile and Render blueprint for review; neither has been deployed.
 - GitHub Actions CI and manual-only GitHub Pages deployment workflow.
-- Developer setup and project coordination documentation.
+- Lint, typecheck, tests, and build all pass in GitHub Actions. The API has three passing tests; the web workspace currently has no dedicated test files.
 
 ## In flight
 
-- **T-01:** CI lint passes. Typecheck exposed duplicate Vite type definitions between the root plugin and app-local Vite install. Moving Vite and the React plugin to the root workspace; next CI run will verify.
+- **T-01:** Awaiting owner review on [PR #1](https://github.com/mati-tech/Testora/pull/1).
 
 ## Known limitations
 
@@ -27,13 +27,14 @@ The first application foundation is on the T-01 feature branch and ready for rev
 - No listening media, speaking recorder, writing editor, or calibrated AI scoring.
 - API does not yet query Neon; readiness checks only for the presence of configuration.
 - npm install reported seven audit findings (3 moderate, 1 high, 3 critical); affected packages have not yet been identified.
-- Local lint, typecheck, tests, and build have not been executed in this hosted editing session; CI must verify them.
 
 ## Owner approval required
 
+- Merge PR #1.
+- Creation/configuration of a dedicated Testora Render service and Neon project.
 - Production GitHub Pages/Render deployments and hosted configuration changes.
-- Neon production migrations, secrets, paid APIs, and external integrations.
+- Neon database migrations, secrets, paid APIs, and external integrations.
 
 ## Next
 
-Verify the next T-01 CI run; then review and merge the foundation before implementing T-02 learner identity and persisted dashboard state.
+After owner review, create or confirm the dedicated Neon project and Render service, wire the API to PostgreSQL, then implement T-02 learner identity and persisted dashboard state.

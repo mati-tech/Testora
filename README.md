@@ -9,7 +9,7 @@ Testora is a guided TOEFL iBT preparation platform. It helps learners understand
 - `apps/web`: responsive React + TypeScript + Vite frontend. It builds to static files for GitHub Pages and includes a dashboard preview, study roadmap, skill-module previews, ten mock-exam slots, and an original interactive sample reading question.
 - `apps/api`: Express + TypeScript API for Render, with health/readiness endpoints and versioned metadata.
 - `apps/api/db/migrations`: initial PostgreSQL schema for learners, modules, lessons, mock exams, sections, questions, attempts, and responses.
-- `.github/workflows/ci.yml`: install, lint, typecheck, test, and build checks.
+- `.github/workflows/ci.yml`: install, lint, typecheck, test, and build checks. The current T-01 pull request passes all four CI stages.
 - `.github/workflows/deploy-pages.yml`: manual-only GitHub Pages deployment workflow.
 - `render.yaml`: Render service blueprint; it does not provision or change hosted services by itself.
 - `masterplan.md`, `AGENT.md`: product constraints, architecture, backlog, and collaboration workflow.
@@ -43,7 +43,7 @@ Set `VITE_API_BASE_URL` to the API origin for the browser app. Set `DATABASE_URL
 - Render runs the API service using `render.yaml` and the API Dockerfile. Review the blueprint and set `WEB_ORIGIN` and `DATABASE_URL` securely in Render before deployment.
 - Neon hosts PostgreSQL; only the API should connect to it. The SQL migration is not automatically applied.
 
-No production deployment has been run. Hosted service configuration, secrets, database migrations, and deployments require explicit owner approval.
+No production deployment has been run. No Testora-specific Render service or Neon project was found during the read-only account inventory. Hosted service creation/configuration, secrets, database migrations, and deployments require explicit owner approval.
 
 ## Current limitations
 

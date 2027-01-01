@@ -12,9 +12,9 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 ## IMP-002 — Production service configuration is not verified
 - **Severity:** Medium
 - **Where:** GitHub Pages, Render, Neon
-- **Risk:** Deployment URLs, environment variables, database branch, and hosted schema have not been inspected or verified.
-- **Fix idea:** Confirm the intended Neon project and configure hosted service variables only after owner approval.
-- **Status:** Open · owner review required
+- **Risk:** No Testora-specific Render service or Neon project was found in the connected accounts. Deployment URLs, environment variables, and hosted schema are not configured.
+- **Fix idea:** Owner confirms whether to create a dedicated Neon project and Render service, then configure the approved deployment path.
+- **Status:** Open · owner approval required
 
 ## IMP-003 — Exam content and scoring calibration are not yet available
 - **Severity:** High
