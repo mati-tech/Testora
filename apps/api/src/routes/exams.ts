@@ -77,6 +77,23 @@ export function examRouter(db: Queryable | null): Router {
     } catch { response.status(500).json({ error: { code: "ATTEMPT_LOAD_FAILED", message: "The exam attempt could not be loaded." } }); }
   });
 
+  router.post("/exam-attempts/:attemptId/sections/:sectionId/start", async (request, response) => {
+    const attemptId = idSchema.safeParse(request.params.attemptId);
+    const sectionId = idSchema.safeParse(request.params.sectionId);
+    if (!attemptId.success || !sectionId.success) { response.status(400).json({ error: { code: "INVALID_SECTION", message: "Choose a valid exam section." } }); return; }
+    if (!db) { response.status(503).json({ error: { code: "DATABASE_UNAVAILABLE", message: "Exam sections are temporarily unavailable." } }); return; }
+    try {
+      const learnerId = await learner(request);
+      if (!learnerId) { response.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Sign in to start this section." } }); return; }
+      const result = await db.query(
+        "UPDATE exam_attempt_sections x SET started_at=COALESCE(x.started_at,now()) FROM exam_attempts a WHERE x.attempt_id=a.id AND x.attempt_id=$1 AND x.section_id=$2 AND a.learner_id=$3 AND a.status='in_progress' AND x.submitted_at IS NULL RETURNING x.started_at",
+        [attemptId.data, sectionId.data, learnerId],
+      );
+      if (!result.rows[0]) { response.status(404).json({ error: { code: "SECTION_NOT_FOUND", message: "This active exam section was not found." } }); return; }
+      response.json({ started: true, startedAt: result.rows[0].started_at });
+    } catch { response.status(500).json({ error: { code: "SECTION_START_FAILED", message: "The exam section could not be started." } }); }
+  });
+
   router.put("/exam-attempts/:attemptId/responses/:questionId", async (request, response) => {
     const attemptId = idSchema.safeParse(request.params.attemptId);
     const questionId = idSchema.safeParse(request.params.questionId);
@@ -87,7 +104,7 @@ export function examRouter(db: Queryable | null): Router {
       const learnerId = await learner(request);
       if (!learnerId) { response.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Sign in to save responses." } }); return; }
       const saved = await db.query(
-        "INSERT INTO responses (attempt_id,question_id,response) SELECT a.id,q.id,$3::jsonb FROM exam_attempts a JOIN exam_attempt_sections x ON x.attempt_id=a.id JOIN questions q ON q.section_id=x.section_id WHERE a.id=$1 AND a.learner_id=$2 AND a.status='in_progress' AND x.submitted_at IS NULL AND ((SELECT duration_seconds FROM exam_sections WHERE id=x.section_id) IS NULL OR (x.started_at + make_interval(secs => (SELECT duration_seconds FROM exam_sections WHERE id=x.section_id))) > now()) AND q.id=$4 AND q.is_published=true ON CONFLICT (attempt_id,question_id) DO UPDATE SET response=EXCLUDED.response,submitted_at=now() RETURNING id",
+        "INSERT INTO responses (attempt_id,question_id,response) SELECT a.id,q.id,$3::jsonb FROM exam_attempts a JOIN exam_attempt_sections x ON x.attempt_id=a.id JOIN questions q ON q.section_id=x.section_id WHERE a.id=$1 AND a.learner_id=$2 AND a.status='in_progress' AND x.submitted_at IS NULL AND x.started_at IS NOT NULL AND ((SELECT duration_seconds FROM exam_sections WHERE id=x.section_id) IS NULL OR (x.started_at + make_interval(secs => (SELECT duration_seconds FROM exam_sections WHERE id=x.section_id))) > now()) AND q.id=$4 AND q.is_published=true ON CONFLICT (attempt_id,question_id) DO UPDATE SET response=EXCLUDED.response,submitted_at=now() RETURNING id",
         [attemptId.data, learnerId, JSON.stringify(body.data.response), questionId.data],
       );
       if (!saved.rows[0]) { response.status(409).json({ error: { code: "SECTION_CLOSED", message: "This response cannot be saved because the attempt or section is closed or timed out." } }); return; }
