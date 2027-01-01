@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
+import type { Pool } from "pg";
 import { createApp } from "./app.js";
 
 describe("Testora API", () => {
@@ -42,6 +43,42 @@ describe("Testora API", () => {
     const response = await request(createApp({ database: null })).get("/api/v1/auth/me");
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ learner: null });
+  });
+
+  it("creates a learner with a hashed password and HttpOnly session cookie", async () => {
+    let storedHash = "";
+    const learner = { id: "learner-1", email: "reader@example.com", display_name: "Reader", created_at: new Date() };
+    const query = vi.fn(async (sql: string, values?: unknown[]) => {
+      if (sql.startsWith("INSERT INTO learners")) {
+        storedHash = String(values?.[2]);
+        return { rows: [learner], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 1 };
+    });
+    const database = { query } as unknown as Pool;
+    const response = await request(createApp({ database }))
+      .post("/api/v1/auth/register")
+      .send({ email: "Reader@Example.com", password: "a-secure-passphrase-2027", displayName: "Reader" });
+
+    expect(response.status).toBe(201);
+    expect(response.body.learner.email).toBe("reader@example.com");
+    expect(storedHash).toMatch(/^scrypt:/);
+    expect(storedHash).not.toContain("a-secure-passphrase-2027");
+    expect(response.headers["set-cookie"][0]).toContain("HttpOnly");
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining("INSERT INTO learner_sessions"),
+      expect.arrayContaining(["learner-1", expect.any(String), expect.any(Date)]),
+    );
+  });
+
+  it("rejects a write from an untrusted browser origin", async () => {
+    process.env.WEB_ORIGIN = "https://mati-tech.github.io";
+    const response = await request(createApp({ database: null }))
+      .post("/api/v1/auth/register")
+      .set("Origin", "https://untrusted.example")
+      .send({ email: "reader@example.com", password: "a-secure-passphrase-2027", displayName: "Reader" });
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("ORIGIN_NOT_ALLOWED");
   });
 
   it("returns a structured 404", async () => {
