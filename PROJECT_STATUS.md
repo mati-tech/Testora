@@ -18,7 +18,7 @@ The first application foundation is on the T-01 feature branch and ready for rev
 
 ## In flight
 
-- **T-01:** Review and verify CI for the application foundation.
+- **T-01:** A first CI run failed before dependency installation because setup-node's npm cache requires a committed lockfile. Both workflows have been corrected to omit that cache; the updated CI run is pending.
 
 ## Known limitations
 
@@ -35,4 +35,4 @@ The first application foundation is on the T-01 feature branch and ready for rev
 
 ## Next
 
-Review and merge T-01 after CI passes; then implement T-02 learner identity and persisted dashboard state.
+Verify the corrected T-01 CI run; then review and merge the foundation before implementing T-02 learner identity and persisted dashboard state.
