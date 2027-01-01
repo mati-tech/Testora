@@ -5,7 +5,7 @@
 
 ## Snapshot
 
-T-01 through T-04 are implemented in a dependent pull-request chain (#1 → #2 → #3 → #4), and T-05 is in progress on PR #5. All five PRs remain open and unmerged. PR #4's implementation CI run (run 22, head `0e0c5c9e50a237e62763b21e2e33e383e6bf4530`) passed. Latest-head T-05 CI run #43 passed lint, typecheck, tests, and build. The product is not production-ready.
+T-01 through T-04 are implemented in a dependent pull-request chain (#1 → #2 → #3 → #4), and T-05 is in progress on PR #5. All five PRs remain open and unmerged. PR #4's implementation CI run (run 22, head `0e0c5c9e50a237e62763b21e2e33e383e6bf4530`) passed. Latest-head T-05 CI run #50 passed lint, typecheck, tests, and build. The product is not production-ready.
 
 ## What works in source
 
