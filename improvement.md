@@ -43,3 +43,11 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Risk:** Account endpoints do not yet include persistent rate limiting, email verification, password reset, or session cleanup jobs. Cross-origin cookies can also be blocked by browser third-party-cookie policies when Pages and Render use separate site domains.
 - **Fix idea:** Add persistent login throttling, verified-email and password-recovery flows, expired-session cleanup, and a same-site custom-domain/proxy strategy before public launch.
 - **Status:** Open · release hardening
+
+
+## IMP-007 — Curriculum starter content needs expert review and expansion
+- **Severity:** Medium
+- **Where:** `apps/api/db/migrations/003_guided_curriculum.sql`
+- **Risk:** The first eight original lessons establish the learning flow but are not a comprehensive or educator-reviewed TOEFL preparation course.
+- **Fix idea:** Expand the curriculum against the current exam specification, add expert review, accessibility checks, and additional varied practice items.
+- **Status:** Open · curriculum expansion and content review
