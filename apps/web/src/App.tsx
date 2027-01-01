@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AuthPanel } from "./components/AuthPanel";
 import { CurriculumPanel } from "./components/CurriculumPanel";
-import { Activity, ArrowRight, AudioLines, BookOpen, Check, ChevronDown, Clock3, Compass, FileText, GraduationCap, Headphones, LayoutDashboard, LockKeyhole, Menu, Mic2, PenLine, Play, Search, ShieldCheck, Sparkles, Target, TrendingUp, X } from "lucide-react";
+import { Activity, ArrowRight, AudioLines, BookOpen, Check, ChevronDown, Clock3, Compass, FileText, GraduationCap, Headphones, LayoutDashboard, LockKeyhole, Menu, Mic2, PenLine, Search, ShieldCheck, Sparkles, Target, TrendingUp, X } from "lucide-react";
 
 type Page = "Overview" | "Study plan" | "Reading" | "Listening" | "Writing" | "Speaking" | "Mock exams";
 type Learner = { id: string; email: string; displayName: string; createdAt: string };
