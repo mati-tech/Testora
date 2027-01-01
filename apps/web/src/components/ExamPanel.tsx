@@ -50,6 +50,7 @@ export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
   const section = attempt?.sections[sectionIndex];
   const questions = section?.questions ?? [];
   const answeredCount = questions.filter(q => (answers[q.id] ?? "").trim().length > 0).length;
+  const timedOut = Boolean(section?.durationSeconds && section.startedAt && remaining === 0);
 
   useEffect(() => {
     if (!section?.startedAt || !section.durationSeconds || section.submittedAt) { setRemaining(0); return; }
@@ -97,6 +98,7 @@ export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
     if (!attempt || nextIndex<0 || nextIndex>=attempt.sections.length) return;
     try {
       const next = attempt.sections[nextIndex];
+      if (!next) return;
       if (!next.startedAt) await startSection(attempt.id, next.id);
       setSectionIndex(nextIndex); setNotice("");
     } catch (e) { setNotice(e instanceof Error ? e.message : "Could not open section."); }
@@ -117,10 +119,10 @@ export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
 
   if (attempt && section) return <section className="exam-workspace">
     <div className="exam-work-head"><button className="link-button" onClick={()=>{setAttempt(null);setNotice("");}}><ArrowLeft size={15}/> Exam library</button><span className="exam-attempt-state">Attempt in progress · Practice only</span></div>
-    <div className="exam-session-title"><div><div className="kicker">PRACTICE TEST {String(attempt.exam_number).padStart(2,"0")}</div><h2>{attempt.title}</h2><p>Section {sectionIndex+1} of {attempt.sections.length} · {section.skill}</p></div><div className={remaining<=60?"exam-timer urgent":"exam-timer"}><Clock3 size={17}/><span><b>{duration(remaining)}</b><small>{remaining===0?"Time not running / expired":"Time remaining"}</small></span></div></div>
+    <div className="exam-session-title"><div><div className="kicker">PRACTICE TEST {String(attempt.exam_number).padStart(2,"0")}</div><h2>{attempt.title}</h2><p>Section {sectionIndex+1} of {attempt.sections.length} · {section.skill}</p></div><div className={remaining<=60?"exam-timer urgent":"exam-timer"}><Clock3 size={17}/><span><b>{duration(remaining)}</b><small>{section.durationSeconds ? (remaining===0?"Time expired":"Time remaining") : "No time limit"}</small></span></div></div>
     <div className="exam-section-tabs">{attempt.sections.map((s,i)=><button key={s.id} className={i===sectionIndex?"active":""} onClick={()=>void goSection(i)}>{s.skill}<span>{s.startedAt?"Started":"Not started"}</span></button>)}</div>
     <div className="exam-question-panel"><div className="exam-question-head"><span>QUESTIONS · {questions.length}</span><span>{answeredCount} answered</span></div>
-      {questions.length===0?<div className="exam-empty"><LockKeyhole size={23}/><b>No published questions in this section yet.</b><p>Exam questions will appear here after the content has been reviewed and published.</p></div>:questions.map((q,i)=><article className="exam-question" key={q.id}><div className="exam-question-label">QUESTION {i+1} <span>{q.type}</span></div><div className="exam-prompt">{pretty(q.prompt)}</div><textarea value={answers[q.id]??""} onChange={e=>{setAnswers(current=>({...current,[q.id]:e.target.value}));setSaved(current=>({...current,[q.id]:false}));}} placeholder="Write your response here…" rows={4}/><div className="exam-answer-actions"><span>{saved[q.id]?"Saved to your attempt":"Not saved yet"}</span><button className="button outline" disabled={saving===q.id || !apiBase || !section.startedAt || remaining===0} onClick={()=>void saveAnswer(q.id)}>{saving===q.id?"Saving…":"Save response"}</button></div></article>)}
+      {questions.length===0?<div className="exam-empty"><LockKeyhole size={23}/><b>No published questions in this section yet.</b><p>Exam questions will appear here after the content has been reviewed and published.</p></div>:questions.map((q,i)=><article className="exam-question" key={q.id}><div className="exam-question-label">QUESTION {i+1} <span>{q.type}</span></div><div className="exam-prompt">{pretty(q.prompt)}</div><textarea value={answers[q.id]??""} onChange={e=>{setAnswers(current=>({...current,[q.id]:e.target.value}));setSaved(current=>({...current,[q.id]:false}));}} placeholder="Write your response here…" rows={4}/><div className="exam-answer-actions"><span>{saved[q.id]?"Saved to your attempt":"Not saved yet"}</span><button className="button outline" disabled={saving===q.id || !apiBase || !section.startedAt || timedOut} onClick={()=>void saveAnswer(q.id)}>{saving===q.id?"Saving…":"Save response"}</button></div></article>)}
     </div>
     {notice&&<p className="exam-notice" role="alert">{notice}</p>}
     <div className="exam-controls"><button className="button outline" disabled={sectionIndex===0} onClick={()=>void goSection(sectionIndex-1)}>Previous section</button>{sectionIndex<attempt.sections.length-1?<button className="button primary" onClick={()=>void goSection(sectionIndex+1)}>Next section <ArrowRight size={15}/></button>:<button className="button primary" disabled={submitting} onClick={()=>void submit()}>{submitting?"Submitting…":"Submit attempt"} <Send size={15}/></button>}</div>
