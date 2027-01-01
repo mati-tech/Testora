@@ -20,15 +20,15 @@
 ## Architecture
 
 - **Web:** React, TypeScript, Vite, accessible CSS; static GitHub Pages build with repository base path.
-- **API:** Node.js, TypeScript, Express, validation, structured errors; hosted on Render.
+- **API:** Node.js, TypeScript, Express, validation, structured errors; hosted on Render using the Dockerfile and `render.yaml` blueprint.
 - **Data:** Neon PostgreSQL. SQL migrations are version-controlled and reviewed; never apply to hosted production without owner approval.
-- **Tests:** Vitest for web, shared, and API logic.
-- **CI:** GitHub Actions runs install, lint, typecheck, tests, and build. Deployment remains owner-controlled.
-- **Local development:** npm workspaces: `apps/web`, `apps/api`, `packages/shared`.
+- **Tests:** Vitest for API and future web/shared logic.
+- **CI:** GitHub Actions runs install, lint, typecheck, tests, and build. A separate manual-only Pages workflow is available for owner-triggered deployment.
+- **Local development:** npm workspaces: `apps/web` and `apps/api`; introduce a shared package when shared runtime contracts are needed.
 
 ## Owner-gated actions
 
-Do not deploy, alter hosted Render/Neon/GitHub Pages configuration, create or rotate secrets, spend money, enable paid services, apply hosted database migrations, or delete data without explicit owner approval.
+Do not deploy, alter hosted Render/Neon/GitHub Pages configuration, create or rotate secrets, spend money, enable paid services, apply hosted database migrations, or delete data without explicit owner approval. The Pages workflow is manual-only; do not run it on the owner's behalf.
 
 ## Release boundaries
 

@@ -5,14 +5,15 @@
 
 ## Snapshot
 
-The first application foundation has been committed to the T-01 feature branch and submitted for review. The product is a working UI/API scaffold, not yet a production-ready learning platform.
+The first application foundation is on the T-01 feature branch and ready for review. The product is a working UI/API scaffold, not yet a production-ready learning platform.
 
 ## What works in the codebase
 
 - Responsive React/Vite learner workspace with overview, study roadmap, four skill previews, ten mock-exam placeholders, and one original interactive reading sample.
 - Express API health check, readiness configuration check, and versioned metadata endpoint.
 - Initial Neon-compatible PostgreSQL schema migration (not applied to any hosted database).
-- Dockerfile and GitHub Actions quality workflow.
+- Dockerfile and Render blueprint for review; neither has been deployed.
+- GitHub Actions CI and manual-only GitHub Pages deployment workflow.
 - Developer setup and project coordination documentation.
 
 ## In flight
@@ -25,6 +26,7 @@ The first application foundation has been committed to the T-01 feature branch a
 - Learning modules and ten exam blueprints are placeholders, not complete exam content.
 - No listening media, speaking recorder, writing editor, or calibrated AI scoring.
 - API does not yet query Neon; readiness checks only for the presence of configuration.
+- Local lint, typecheck, tests, and build have not been executed in this hosted editing session; CI must verify them.
 
 ## Owner approval required
 
