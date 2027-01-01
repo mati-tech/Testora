@@ -5,6 +5,7 @@ import { z } from "zod";
 import { database, checkDatabase } from "./lib/database.js";
 import { learnerRouter } from "./routes/learner.js";
 import { curriculumRouter } from "./routes/curriculum.js";
+import { practiceRouter } from "./routes/practice.js";
 import type { Pool } from "pg";
 
 const envSchema = z.object({
@@ -35,9 +36,10 @@ export function createApp(options: { database?: Pool | null } = {}) {
     const ready = db ? (db === database ? await checkDatabase() : await db.query("SELECT 1").then(() => true).catch(() => false)) : false;
     response.status(ready ? 200 : 503).json({ status: ready ? "ready" : "not_ready", database: ready ? "connected" : "unavailable" });
   });
-  app.get("/api/v1/meta", (_request, response) => response.json({ name: "Testora API", version: "0.2.0", scoring: "practice_estimates_only", examContent: "not_yet_published" }));
+  app.get("/api/v1/meta", (_request, response) => response.json({ name: "Testora API", version: "0.3.0", scoring: "practice_estimates_only", examContent: "not_yet_published" }));
   app.use("/api/v1", learnerRouter(db));
   app.use("/api/v1", curriculumRouter(db));
+  app.use("/api/v1", practiceRouter(db));
   app.use((_request, response) => response.status(404).json({ error: { code: "NOT_FOUND", message: "The requested resource was not found." } }));
 
   const errors: ErrorRequestHandler = (error, _request, response, _next) => {
