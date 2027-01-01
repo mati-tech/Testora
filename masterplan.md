@@ -33,3 +33,7 @@ Do not deploy, alter hosted Render/Neon/GitHub Pages configuration, create or ro
 ## Release boundaries
 
 The initial implementation is a development foundation, not a production-ready exam platform. Authentication, real exam content, audio storage, AI scoring, payments, production secrets, hosted migrations, and deployments require explicit implementation and review.
+
+## Collaboration
+
+Follow `AGENT.md`, `improvement.md`, and `PROJECT_STATUS.md` before each session. Work one task per feature branch and PR, use Conventional Commits, keep changes cohesive, and update every affected Markdown document in place.
