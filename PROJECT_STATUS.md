@@ -26,6 +26,8 @@ T-01 through T-04 are implemented in a dependent pull-request chain (#1 â†’ #2 â
 
 ## In flight
 
+- **T-05:** Initial API/schema slice implemented on `feat/T-05-mock-exam-engine`: published exam catalogue, authenticated attempt start/load, timed section records, response persistence, and submission endpoints. Migration 005 is committed but NOT applied. Learner-facing exam UI, real exam content, and full lifecycle integration tests remain outstanding; CI has not yet been checked for this branch.
+
 - **T-01:** PR #1 open.
 - **T-02:** PR #2 open; depends on PR #1.
 - **T-03:** PR #3 open; depends on PR #2.
