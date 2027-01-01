@@ -64,6 +64,7 @@ describe("mock exam API", () => {
       .set("Cookie", cookie);
     expect(response.status).toBe(200);
     expect(response.body.attempt.id).toBe("attempt-1");
+    expect(query).toHaveBeenCalledWith(expect.stringContaining("token_hash = $1"), [tokenHash]);
     const attemptQuery = query.mock.calls.find(([sql]) => String(sql).includes("FROM exam_attempts a JOIN mock_exams"));
     expect(String(attemptQuery?.[0])).toContain("a.learner_id=$2");
     expect(String(attemptQuery?.[0])).toContain("asx.started_at IS NOT NULL");
