@@ -20,8 +20,8 @@
 ## Architecture
 
 - **Web:** React, TypeScript, Vite, accessible CSS; static GitHub Pages build with repository base path.
-- **API:** Node.js, TypeScript, Express, validation, structured errors; hosted on Render using the Dockerfile and `render.yaml` blueprint.
-- **Data:** Neon PostgreSQL. SQL migrations are version-controlled and reviewed; never apply to hosted production without owner approval.
+- **API:** Node.js, TypeScript, Express, validation, structured errors; hosted on Render using the Dockerfile and `render.yaml` blueprint. Learner credentials are scrypt-hashed and sessions are opaque, HttpOnly cookies backed by hashed tokens in PostgreSQL.
+- **Data:** Neon PostgreSQL. SQL migrations are version-controlled and reviewed; never apply to hosted production without owner approval. T-02 adds learner sessions and per-skill progress summaries.
 - **Tests:** Vitest for API and future web/shared logic.
 - **CI:** GitHub Actions runs install, lint, typecheck, tests, and build. A separate manual-only Pages workflow is available for owner-triggered deployment.
 - **Local development:** npm workspaces: `apps/web` and `apps/api`; introduce a shared package when shared runtime contracts are needed.
@@ -32,7 +32,7 @@ Do not deploy, alter hosted Render/Neon/GitHub Pages configuration, create or ro
 
 ## Release boundaries
 
-The initial implementation is a development foundation, not a production-ready exam platform. Authentication, real exam content, audio storage, AI scoring, payments, production secrets, hosted migrations, and deployments require explicit implementation and review.
+The initial implementation is a development foundation, not a production-ready exam platform. Authentication is implemented in T-02 source but requires hosted migrations and environment configuration before it can be used. Real exam content, audio storage, AI scoring, payments, production secrets, hosted migrations, and deployments require explicit implementation and review.
 
 ## Collaboration
 
