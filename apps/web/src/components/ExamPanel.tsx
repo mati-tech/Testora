@@ -5,6 +5,7 @@ type Exam = { id: string; exam_number: number; title: string; format_version: st
 type Question = { id: string; type: string; prompt: unknown; points: number | null; position: number };
 type SavedResponse = { questionId: string; response: unknown };
 type Section = { id: string; skill: string; position: number; durationSeconds: number | null; startedAt: string | null; submittedAt: string | null; questions: Question[]; responses: SavedResponse[] };
+type AttemptSummary = { id: string; status: string; started_at: string; submitted_at: string | null; title: string; exam_number: number };
 type Attempt = { id: string; status: string; started_at: string; submitted_at: string | null; title: string; exam_number: number; sections: Section[] };
 type Props = { apiBase: string | undefined; isAuthenticated: boolean; onSignIn: () => void };
 const pretty = (value: unknown): string => {
@@ -23,6 +24,7 @@ const duration = (seconds: number) => `${Math.floor(seconds / 60).toString().pad
 
 export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
   const [exams, setExams] = useState<Exam[]>([]);
+  const [history, setHistory] = useState<AttemptSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState<Attempt | null>(null);
@@ -45,7 +47,16 @@ export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
     } catch (e) { setError(e instanceof Error ? e.message : "Could not load exams."); }
     finally { setLoading(false); }
   };
-  useEffect(() => { void loadExams(); }, [apiBase]);
+  const loadHistory = async () => {
+    if (!apiBase || !isAuthenticated) { setHistory([]); return; }
+    try {
+      const response = await fetch(`${apiBase}/api/v1/exam-attempts`, { credentials:"include" });
+      if (!response.ok) return;
+      const data = await response.json() as { attempts: AttemptSummary[] };
+      setHistory(data.attempts);
+    } catch { setHistory([]); }
+  };
+  useEffect(() => { void loadExams(); void loadHistory(); }, [apiBase, isAuthenticated]);
 
   const section = attempt?.sections[sectionIndex];
   const questions = section?.questions ?? [];
@@ -60,9 +71,23 @@ export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
     return () => window.clearInterval(timer);
   }, [section?.id, section?.startedAt, section?.durationSeconds, section?.submittedAt]);
 
+  const resumeAttempt = async (attemptId: string) => {
+    try {
+      const response = await fetch(`${apiBase}/api/v1/exam-attempts/${attemptId}`, { credentials:"include" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error?.message ?? "Could not resume this attempt.");
+      const loaded = data.attempt as Attempt;
+      setAttempt(loaded);
+      const firstStarted = loaded.sections.findIndex(s => Boolean(s.startedAt));
+      setSectionIndex(firstStarted >= 0 ? firstStarted : 0);
+      setAnswers(Object.fromEntries(loaded.sections.flatMap(s => s.responses.map(r => [r.questionId, typeof r.response === "string" ? r.response : JSON.stringify(r.response)]))));
+      setSaved(Object.fromEntries(loaded.sections.flatMap(s => s.responses.map(r => [r.questionId,true]))));
+      setFinished(loaded.status === "submitted");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not resume attempt."); }
+  };
   const startAttempt = async (exam: Exam) => {
     if (!isAuthenticated) { onSignIn(); return; }
-    setError(""); setNotice("");
+    setError(""); setNotice(""); setAnswers({}); setSaved({}); setFinished(false);
     try {
       const response = await fetch(`${apiBase}/api/v1/exams/${exam.id}/attempts`, { method:"POST", credentials:"include" });
       const data = await response.json();
@@ -77,7 +102,7 @@ export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
         setAttempt(payload.attempt as Attempt);
       }
       setSectionIndex(0);
-
+      void loadHistory();
     } catch (e) { setError(e instanceof Error ? e.message : "Could not start the exam."); }
   };
   const startSection = async (attemptId: string, sectionId: string) => {
@@ -119,7 +144,7 @@ export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
       const response = await fetch(`${apiBase}/api/v1/exam-attempts/${attempt.id}/submit`, { method:"POST", credentials:"include" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error?.message ?? "Could not submit exam.");
-      setFinished(true); setAttempt(current => current ? { ...current, status:"submitted", submitted_at:data.attempt.submitted_at } : current);
+      setFinished(true); setAttempt(current => current ? { ...current, status:"submitted", submitted_at:data.attempt.submitted_at } : current); void loadHistory();
     } catch (e) { setNotice(e instanceof Error ? e.message : "Could not submit exam."); }
     finally { setSubmitting(false); }
   };
@@ -129,7 +154,7 @@ export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
   if (attempt && !section && !finished) return <section className="exam-workspace"><div className="exam-empty"><LockKeyhole size={25}/><b>This exam has no available sections yet.</b><p>The exam blueprint needs reviewed sections before learners can take it.</p><button className="button outline" onClick={()=>setAttempt(null)}>Back to exam library</button></div></section>;
 
   if (attempt && section) return <section className="exam-workspace">
-    <div className="exam-work-head"><button className="link-button" onClick={()=>{setAttempt(null);setNotice("");}}><ArrowLeft size={15}/> Exam library</button><span className="exam-attempt-state">Attempt in progress · Practice only</span></div>
+    <div className="exam-work-head"><button className="link-button" onClick={()=>{setAttempt(null);setAnswers({});setSaved({});setNotice("");}}><ArrowLeft size={15}/> Exam library</button><span className="exam-attempt-state">Attempt in progress · Practice only</span></div>
     <div className="exam-session-title"><div><div className="kicker">PRACTICE TEST {String(attempt.exam_number).padStart(2,"0")}</div><h2>{attempt.title}</h2><p>Section {sectionIndex+1} of {attempt.sections.length} · {section.skill}</p></div><div className={remaining<=60?"exam-timer urgent":"exam-timer"}><Clock3 size={17}/><span><b>{duration(remaining)}</b><small>{section.durationSeconds ? (remaining===0?"Time expired":"Time remaining") : "No time limit"}</small></span></div></div>
     <div className="exam-section-tabs">{attempt.sections.map((s,i)=><button key={s.id} className={i===sectionIndex?"active":""} onClick={()=>void goSection(i)}>{s.skill}<span>{s.startedAt?"Started":"Not started"}</span></button>)}</div>
     <div className="exam-question-panel"><div className="exam-question-head"><span>QUESTIONS · {questions.length}</span><span>{answeredCount} answered</span></div>
@@ -141,6 +166,7 @@ export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
   </section>;
 
   return <section className="exam-library"><div className="exam-hero"><div><div className="kicker">YOUR PRACTICE LIBRARY</div><h2>Ten steps closer to ready.</h2><p>Start a published practice exam. Your attempt and saved responses are linked to your learner account.</p></div><div className="exam-count"><FileText size={28}/><b>{exams.length||"—"}</b></div></div>
+    {isAuthenticated&&history.length>0&&<div className="exam-history"><div className="exam-history-head"><b>Recent attempts</b><span>Resume an unfinished practice test</span></div>{history.map(item=><div className="exam-history-row" key={item.id}><span><b>Practice test {String(item.exam_number).padStart(2,"0")}</b><small>{new Date(item.started_at).toLocaleDateString()} · {item.status==="in_progress"?"In progress":item.status}</small></span>{item.status==="in_progress"?<button className="button outline" onClick={()=>void resumeAttempt(item.id)}>Resume <ArrowRight size={14}/></button>:<span className="exam-history-status">Submitted</span>}</div>)}</div>}
     {!isAuthenticated&&<div className="exam-auth-note"><LockKeyhole size={17}/> Sign in to start an exam and save your answers. <button className="link-button" onClick={onSignIn}>Sign in</button></div>}
     {loading?<p className="exam-loading">Loading published exams…</p>:error?<div className="exam-empty"><p>{error}</p><button className="button outline" onClick={()=>{setLoading(true);setError("");void loadExams();}}>Try again</button></div>:exams.length===0?<div className="exam-empty"><LockKeyhole size={25}/><b>No exams have been published yet.</b><p>The exam library will show available tests after original practice content is reviewed and published.</p></div>:<div className="exam-grid">{exams.map(e=><article className="exam-card ready" key={e.id}><div><b>{String(e.exam_number).padStart(2,"0")}</b><label>Published</label></div><h3>{e.title}</h3><p>{e.section_count} sections · {Math.round(e.duration_seconds/60)} min</p><footer><span>Practice estimate only</span><button aria-label={`Start ${e.title}`} onClick={()=>void startAttempt(e)}><Play size={16}/></button></footer></article>)}</div>}
     <p className="disclaimer"><ShieldCheck size={15}/> Independent practice resources and estimated scores, not official TOEFL content or scores.</p>
