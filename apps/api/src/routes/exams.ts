@@ -36,6 +36,19 @@ export function examRouter(db: Queryable | null): Router {
     } catch { response.status(500).json({ error: { code: "EXAM_CATALOGUE_FAILED", message: "The exam catalogue could not be loaded." } }); }
   });
 
+  router.get("/exam-attempts", async (request, response) => {
+    if (!db) { response.status(503).json({ error: { code: "DATABASE_UNAVAILABLE", message: "Exam history is temporarily unavailable." } }); return; }
+    try {
+      const learnerId = await learner(request);
+      if (!learnerId) { response.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Sign in to view exam history." } }); return; }
+      const result = await db.query(
+        "SELECT a.id,a.status,a.started_at,a.submitted_at,e.title,e.exam_number FROM exam_attempts a JOIN mock_exams e ON e.id=a.exam_id WHERE a.learner_id=$1 ORDER BY a.started_at DESC LIMIT 20",
+        [learnerId],
+      );
+      response.json({ attempts: result.rows, scoring: "practice_estimates_only" });
+    } catch { response.status(500).json({ error: { code: "EXAM_HISTORY_FAILED", message: "Exam history could not be loaded." } }); }
+  });
+
   router.post("/exams/:examId/attempts", async (request, response) => {
     const examId = idSchema.safeParse(request.params.examId);
     if (!examId.success) { response.status(400).json({ error: { code: "INVALID_EXAM", message: "Choose a valid exam." } }); return; }
