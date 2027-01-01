@@ -6,7 +6,7 @@ import { z } from "zod";
 const COOKIE = "testora_session";
 const responseSchema = z.object({ response: z.record(z.unknown()).or(z.array(z.unknown())).or(z.string()).or(z.number()).or(z.boolean()).nullable() });
 const idSchema = z.string().uuid();
-type Queryable = Pick<Pool, "query">;
+type Queryable = Pick<Pool, "query" | "connect">;
 
 function tokenFrom(request: Request): string | null {
   const part = request.headers.cookie?.split(";").map((item) => item.trim()).find((item) => item.startsWith(COOKIE + "="));
@@ -43,7 +43,7 @@ export function examRouter(db: Queryable | null): Router {
     try {
       const learnerId = await learner(request);
       if (!learnerId) { response.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Sign in to start an exam." } }); return; }
-      const client = await (db as Pool).connect();
+      const client = await db.connect();
       try {
         await client.query("BEGIN");
         const exam = await client.query<{ id: string }>("SELECT id FROM mock_exams WHERE id=$1 AND status='published' FOR SHARE", [examId.data]);
