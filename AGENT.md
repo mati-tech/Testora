@@ -96,7 +96,7 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 ### T-05 — Mock exam experience
 - **Status:** In review · PR #5 · `feat/T-05-mock-exam-engine`
 - **Description:** Build secure exam catalogue and authenticated attempt lifecycle, section timing, private answer keys, response capture, and submission.
-- **Implemented in current branch:** published-exam catalogue; authenticated attempt creation and retrieval; section clocks that start on learner entry; question delivery without answer keys; response persistence with timeout checks; submission endpoint; responsive learner exam library and attempt workspace; migration 005. Published reviewed content, question-type-specific controls, scoring, and comprehensive database-backed lifecycle tests remain outstanding. CI has not yet been verified for PR #5.
+- **Implemented in current branch:** published-exam catalogue; authenticated attempt creation and retrieval; section clocks that start on learner entry; question delivery without answer keys; response persistence with timeout checks; submission endpoint; responsive learner exam library, recent-attempt history and resume flow; section questions are withheld until that section starts; migration 005. Published reviewed content, question-type-specific controls, scoring, and comprehensive database-backed lifecycle tests remain outstanding. CI has not yet been verified for PR #5.
 - **Accept:** API and UI exam flow are end-to-end tested; answer keys remain server-side; content completeness and rights are reviewed; no official-score claims. Migration 005 and deployment remain owner-gated.
 
 ### T-06 — Writing and speaking feedback
