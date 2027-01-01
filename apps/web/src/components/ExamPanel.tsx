@@ -8,6 +8,25 @@ type Section = { id: string; skill: string; position: number; durationSeconds: n
 type AttemptSummary = { id: string; status: string; started_at: string; submitted_at: string | null; title: string; exam_number: number };
 type Attempt = { id: string; status: string; started_at: string; submitted_at: string | null; title: string; exam_number: number; sections: Section[] };
 type Props = { apiBase: string | undefined; isAuthenticated: boolean; onSignIn: () => void };
+const questionOptions = (value: unknown): string[] => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+  const prompt = value as Record<string, unknown>;
+  const raw = Array.isArray(prompt.options) ? prompt.options : Array.isArray(prompt.choices) ? prompt.choices : [];
+  return raw.map(option => {
+    if (typeof option === "string") return option;
+    if (option && typeof option === "object") {
+      const item = option as Record<string, unknown>;
+      return String(item.text ?? item.label ?? item.content ?? "");
+    }
+    return "";
+  }).filter(Boolean);
+};
+const questionStem = (value: unknown): unknown => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const prompt = value as Record<string, unknown>;
+  const { options: _options, choices: _choices, ...stem } = prompt;
+  return stem;
+};
 const pretty = (value: unknown): string => {
   if (typeof value === "string") return value;
   if (value === null || value === undefined) return "";
@@ -159,7 +178,7 @@ export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
     <div className="exam-session-title"><div><div className="kicker">PRACTICE TEST {String(attempt.exam_number).padStart(2,"0")}</div><h2>{attempt.title}</h2><p>Section {sectionIndex+1} of {attempt.sections.length} · {section.skill}</p></div><div className={remaining<=60?"exam-timer urgent":"exam-timer"}><Clock3 size={17}/><span><b>{duration(remaining)}</b><small>{section.durationSeconds ? (remaining===0?"Time expired":"Time remaining") : "No time limit"}</small></span></div></div>
     <div className="exam-section-tabs">{attempt.sections.map((s,i)=><button key={s.id} className={i===sectionIndex?"active":""} onClick={()=>void goSection(i)}>{s.skill}<span>{s.startedAt?"Started":"Not started"}</span></button>)}</div>
     <div className="exam-question-panel"><div className="exam-question-head"><span>QUESTIONS · {questions.length}</span><span>{answeredCount} answered</span></div>
-      {questions.length===0?<div className="exam-empty"><LockKeyhole size={23}/><b>No published questions in this section yet.</b><p>Exam questions will appear here after the content has been reviewed and published.</p></div>:questions.map((q,i)=><article className="exam-question" key={q.id}><div className="exam-question-label">QUESTION {i+1} <span>{q.type}</span></div><div className="exam-prompt">{pretty(q.prompt)}</div><textarea value={answers[q.id]??""} onChange={e=>{setAnswers(current=>({...current,[q.id]:e.target.value}));setSaved(current=>({...current,[q.id]:false}));}} placeholder="Write your response here…" rows={4}/><div className="exam-answer-actions"><span>{saved[q.id]?"Saved to your attempt":"Not saved yet"}</span><button className="button outline" disabled={saving===q.id || !apiBase || !section.startedAt || timedOut} onClick={()=>void saveAnswer(q.id)}>{saving===q.id?"Saving…":"Save response"}</button></div></article>)}
+      {questions.length===0?<div className="exam-empty"><LockKeyhole size={23}/><b>No published questions in this section yet.</b><p>Exam questions will appear here after the content has been reviewed and published.</p></div>:questions.map((q,i)=><article className="exam-question" key={q.id}><div className="exam-question-label">QUESTION {i+1} <span>{q.type}</span></div><div className="exam-prompt">{pretty(questionStem(q.prompt))}</div>{questionOptions(q.prompt).length>0?<fieldset className="exam-choice-list" aria-label={`Answer choices for question ${i+1}`}>{questionOptions(q.prompt).map((option,optionIndex)=><label className={answers[q.id]===option?`exam-choice selected`:"exam-choice"} key={optionIndex}><input type="radio" name={q.id} value={option} checked={answers[q.id]===option} onChange={()=>{setAnswers(current=>({...current,[q.id]:option}));setSaved(current=>({...current,[q.id]:false}));}}/><span className="exam-choice-letter">{String.fromCharCode(65+optionIndex)}</span><span>{option}</span></label>)}</fieldset>:<textarea value={answers[q.id]??""} onChange={e=>{setAnswers(current=>({...current,[q.id]:e.target.value}));setSaved(current=>({...current,[q.id]:false}));}} placeholder="Write your response here…" rows={4}/>}<div className="exam-answer-actions"><span>{saved[q.id]?"Saved to your attempt":"Not saved yet"}</span><button className="button outline" disabled={saving===q.id || !apiBase || !section.startedAt || timedOut} onClick={()=>void saveAnswer(q.id)}>{saving===q.id?"Saving…":"Save response"}</button></div></article>)}
     </div>
     {notice&&<p className="exam-notice" role="alert">{notice}</p>}
     <div className="exam-controls"><button className="button outline" disabled={sectionIndex===0} onClick={()=>void goSection(sectionIndex-1)}>Previous section</button>{sectionIndex<attempt.sections.length-1?<button className="button primary" onClick={()=>void goSection(sectionIndex+1)}>Next section <ArrowRight size={15}/></button>:<button className="button primary" disabled={submitting} onClick={()=>void submit()}>{submitting?"Submitting…":"Submit attempt"} <Send size={15}/></button>}</div>
