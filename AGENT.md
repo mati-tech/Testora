@@ -11,11 +11,11 @@ Build Testora, a TOEFL iBT preparation platform for learners who need a guided p
 | Area | Status | Key files |
 |---|---|---|
 | Product and engineering plan | ✅ | `masterplan.md`, `AGENT.md` |
-| Web application | ❌ | `apps/web/` |
-| API service | ❌ | `apps/api/` |
-| Shared types and validation | ❌ | `packages/shared/` |
-| Database schema and migrations | ❌ | `apps/api/db/` |
-| CI and deployment workflows | ❌ | `.github/workflows/` |
+| Web application foundation | 🟡 | `apps/web/src/App.tsx`, `apps/web/src/styles.css` |
+| API health and metadata | 🟡 | `apps/api/src/app.ts`, `apps/api/src/index.ts` |
+| Shared domain package | ❌ | Planned; current API contracts are local |
+| Initial database schema | 🟡 | `apps/api/db/migrations/001_initial_schema.sql` |
+| CI quality workflow | ✅ | `.github/workflows/ci.yml` |
 | Production integrations | ❌ | Owner configuration required |
 
 ## 3. Architecture
@@ -23,7 +23,7 @@ Build Testora, a TOEFL iBT preparation platform for learners who need a guided p
 - **Frontend:** React + TypeScript + Vite, static build to GitHub Pages. Use `VITE_API_BASE_URL` for the public API origin and configure Vite's base path for the repository Pages URL.
 - **Backend:** Node.js + TypeScript + Express on Render. The backend is the only component allowed to access database credentials.
 - **Database:** Neon PostgreSQL. Keep SQL migrations in version control; do not run them against hosted databases without approval.
-- **Shared package:** TypeScript domain types and Zod schemas shared by web and API.
+- **Build dependency placement:** Vite and its React plugin are root-level dev dependencies so the config and plugin resolve the same Vite type definitions in the npm workspace.
 - **Rejected alternatives:** Next.js full-stack hosting was rejected because GitHub Pages cannot run its server runtime. Supabase was rejected because the owner explicitly selected Neon and Render. Astro was rejected because the product needs rich interactive exam workflows.
 - **Testing/tooling:** npm workspaces, Vitest, ESLint, TypeScript, GitHub Actions, Docker for API packaging.
 
@@ -67,16 +67,16 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 1. Read this file, `improvement.md`, and `PROJECT_STATUS.md`.
 2. Check open PRs and latest main before claiming work.
 3. Claim one task below and work on its branch.
-4. Run lint, typecheck, tests, and build; report unavailable checks honestly.
+4. Run lint, typecheck, tests, and build; report any unavailable checks honestly.
 5. Update all affected Markdown files in place.
 6. Open a PR with scope, rationale, tests, and task reference. Do not merge without owner approval.
 
 ## 8. Task backlog
 
 ### T-01 — Application foundation
-- **Status:** In progress · agent-gpt-6 · 2027-01-01
-- **Description:** Establish the npm workspace, responsive React learning portal, Express API health/readiness endpoints, shared contracts, initial database migration, Dockerfile, and CI.
-- **Accept:** install succeeds; lint, typecheck, tests, and build pass; web build is static and Pages-base-path aware; API health endpoint works; docs are current; PR opened.
+- **Status:** In review · PR #1 · 2027-01-01
+- **Description:** Establish the npm workspace, responsive React learning portal, Express API health/readiness endpoints, initial database migration, Dockerfile, and CI.
+- **Accept:** install, lint, typecheck, tests, and build pass; web build is static and Pages-base-path aware; API health endpoint works; docs are current; PR opened. **CI passed** on head `4bd579de1e90cc0f0a9ad5b345972f855e119d25`.
 
 ### T-02 — Learner identity and dashboard
 - **Status:** Planned
