@@ -5,15 +5,16 @@
 
 ## Snapshot
 
-T-01, T-02, and T-03 remain open in a dependent PR chain (#1 → #2 → #3). T-03's latest CI failure was traced to an unsafe optional lesson access in the curriculum viewer; a guard fix has been committed and a new CI run is queued. T-04 is implemented on `feat/T-04-practice-progress`; CI has not yet been run on this branch. The product is not production-ready.
+T-01 through T-04 are implemented in a dependent pull-request chain (#1 → #2 → #3 → #4). PR #4 is open and mergeable; its latest GitHub Actions CI run (run 22, head `0e0c5c9e50a237e62763b21e2e33e383e6bf4530`) passed. The product is not production-ready.
 
 ## What works in source
 
 - Responsive React/Vite learner workspace, account panel, dashboard, study roadmap, and four skill modules.
 - Eight original starter lessons (two per skill), served by published-curriculum API endpoints.
 - Learner registration/login, opaque HttpOnly sessions, profile updates, and authenticated dashboard queries.
-- T-04 API endpoints save authenticated quick-check attempts, grade objective answers deterministically, record lesson completion once, and update per-skill progress and study time.
-- Curriculum UI offers Save answer and Mark complete to signed-in learners; completion refreshes the dashboard.
+- Authenticated lesson quick-check attempts saved to PostgreSQL and graded deterministically by the API.
+- Idempotent lesson completion records and per-skill completed-lesson/study-minute summaries.
+- Curriculum UI supports saving answers and marking lessons complete; dashboard refreshes after completion.
 - GitHub Actions CI and manual-only GitHub Pages deployment workflow.
 
 ## Database and hosting
@@ -25,26 +26,28 @@ T-01, T-02, and T-03 remain open in a dependent PR chain (#1 → #2 → #3). T-0
 
 ## In flight
 
-- **T-03:** PR #3; latest CI run after the optional-lesson guard fix is queued. The prior run passed lint but failed web typecheck due `lesson` possibly being undefined.
-- **T-04:** Feature branch `feat/T-04-practice-progress`; implementation and tests committed, CI pending.
+- **T-01:** PR #1 open.
+- **T-02:** PR #2 open; depends on PR #1.
+- **T-03:** PR #3 open; depends on PR #2.
+- **T-04:** PR #4 open; depends on PR #3. CI run 22 passed all configured stages.
 
 ## Known limitations and risks
 
-- PRs #1–#4 are not merged; dependent PR order must be respected.
+- PRs #1–#4 remain unmerged; dependent PR order must be respected.
 - Practice attempts currently cover lesson quick-check multiple-choice items, not the full TOEFL question bank or timed mock exams.
+- Curriculum responses include instructional answer keys and rationales in the lesson payload. This is acceptable only for low-stakes learning quick checks, not secure assessment.
 - Completion minutes are measured client-side from the current lesson-view session and capped; a reload restarts the timer.
-- Objective answer keys are stored in the lesson JSON served to the browser in T-03, so this is a learning quick-check flow, not a secure high-stakes assessment.
 - No listening media, speaking recorder, writing editor, or calibrated AI scoring.
 - Cross-site session cookies between GitHub Pages and Render may be blocked by browser third-party-cookie policies.
 - npm install reported seven audit findings (3 moderate, 1 high, 3 critical); dependencies still need a targeted security review.
 
 ## Owner approval required
 
-- Merge PR #1, then retarget/merge dependent PRs in order.
+- Merge PRs #1–#4 in dependency order after review.
 - Apply hosted migrations 003 and 004 only after review and explicit approval.
 - Deploy the integrated API and frontend only after explicit approval and end-to-end checks.
 - Production configuration, secrets, paid APIs, and external integrations remain gated.
 
 ## Next
 
-Finish CI for T-03 and T-04, review the PR chain, then obtain approval for migrations 003/004 and integrated deployments. Build the next practice layer only after the learner progress lifecycle is verified.
+Proceed to T-05 — mock exam experience — on a branch based on T-04. Define exam blueprints, section timing, question delivery, response capture, and submission lifecycle. Keep all mock exam content original or appropriately licensed and label any future scores as unofficial estimates. Hosted migration and deployment remain owner-gated.
