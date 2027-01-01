@@ -2,7 +2,7 @@
 CREATE TABLE IF NOT EXISTS exam_attempt_sections (
   attempt_id UUID NOT NULL REFERENCES exam_attempts(id) ON DELETE CASCADE,
   section_id UUID NOT NULL REFERENCES exam_sections(id) ON DELETE CASCADE,
-  started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  started_at TIMESTAMPTZ,
   submitted_at TIMESTAMPTZ,
   PRIMARY KEY (attempt_id, section_id)
 );
