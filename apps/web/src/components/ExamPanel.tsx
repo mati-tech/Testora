@@ -24,8 +24,7 @@ const questionOptions = (value: unknown): string[] => {
 const questionStem = (value: unknown): unknown => {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
   const prompt = value as Record<string, unknown>;
-  const { options: _options, choices: _choices, ...stem } = prompt;
-  return stem;
+  return Object.fromEntries(Object.entries(prompt).filter(([key]) => key !== "options" && key !== "choices"));
 };
 const pretty = (value: unknown): string => {
   if (typeof value === "string") return value;
