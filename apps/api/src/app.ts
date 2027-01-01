@@ -20,6 +20,15 @@ export function createApp(options: { database?: Pool | null } = {}) {
   app.use(helmet());
   app.use(cors({ origin: env.WEB_ORIGIN, credentials: true, methods: ["GET", "POST", "PATCH", "OPTIONS"], allowedHeaders: ["Content-Type"] }));
   app.use(express.json({ limit: "1mb" }));
+  app.use((request, response, next) => {
+    const isMutation = ["POST", "PATCH", "PUT", "DELETE"].includes(request.method);
+    const origin = request.headers.origin;
+    if (isMutation && origin && origin !== env.WEB_ORIGIN) {
+      response.status(403).json({ error: { code: "ORIGIN_NOT_ALLOWED", message: "This request origin is not allowed." } });
+      return;
+    }
+    next();
+  });
   app.get("/healthz", (_request, response) => response.status(200).json({ status: "ok", service: "testora-api" }));
   app.get("/readyz", async (_request, response) => {
     const ready = db ? (db === database ? await checkDatabase() : await db.query("SELECT 1").then(() => true).catch(() => false)) : false;
