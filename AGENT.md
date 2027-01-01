@@ -12,9 +12,9 @@ Build Testora, a TOEFL iBT preparation platform for learners who need a guided p
 |---|---|---|
 | Product and engineering plan | ✅ | `masterplan.md`, `AGENT.md` |
 | Web application foundation | 🟡 | `apps/web/src/App.tsx`, `apps/web/src/styles.css` |
-| API, learner identity, dashboard | 🟡 | `apps/api/src/app.ts`, `apps/api/src/routes/learner.ts` |
+| API, learner identity, dashboard, curriculum | 🟡 | `apps/api/src/app.ts`, `apps/api/src/routes/learner.ts`, `apps/api/src/routes/curriculum.ts` |
 | Shared domain package | ❌ | Planned; current API contracts are local |
-| PostgreSQL schema and learner migrations | 🟡 | `apps/api/db/migrations/` |
+| PostgreSQL schema, learner migrations, starter curriculum | 🟡 | `apps/api/db/migrations/` |
 | CI quality workflow | ✅ | `.github/workflows/ci.yml` |
 | Production integrations | ❌ | Owner configuration required |
 
@@ -84,9 +84,9 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 - **Accept:** registration/login validation, HttpOnly sessions, profile update, authenticated dashboard queries, and readiness checks are covered by API tests. CI run 14 passed on head 28d2a1f80a189bfb1686b6b64273f5daa9d6803b. End-to-end hosted auth awaits the approved migration and Render environment configuration.
 
 ### T-03 — Guided learning curriculum
-- **Status:** Planned
-- **Description:** Add current-format TOEFL orientation and structured Reading, Listening, Writing, and Speaking lessons.
-- **Accept:** curriculum is navigable, accessible, versioned, and populated only with original/licensed material.
+- **Status:** Implemented on `feat/T-03-guided-curriculum` · PR #3 pending
+- **Description:** Add versioned original Reading, Listening, Writing, and Speaking lessons, API delivery, and interactive quick checks.
+- **Accept:** Eight starter lessons are served from published curriculum rows; module and lesson APIs validate inputs and are covered by tests. Hosted migration 003 and deployment remain owner-gated.
 
 ### T-04 — Practice engine
 - **Status:** Planned

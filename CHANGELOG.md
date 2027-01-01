@@ -26,3 +26,11 @@ This is a development preview. It does not yet provide authentication, persisted
 - Added origin validation for credentialed browser mutations and expanded API tests.
 
 The hosted migration and Render database/browser-origin configuration remain owner-gated; the T-02 branch is not deployed.
+
+
+## Unreleased — T-03 guided curriculum
+
+- Added eight original starter lessons (two per skill) with objectives, strategy explanations, and interactive quick checks.
+- Added versioned curriculum and lesson APIs backed by published Neon rows.
+- Added a responsive lesson viewer with lesson navigation and answer feedback.
+- Added migration 003 to seed the curriculum; it is not applied to the hosted database.

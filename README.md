@@ -6,9 +6,9 @@ Testora is a guided TOEFL iBT preparation platform. It helps learners understand
 
 ## What's in this repository
 
-- `apps/web`: responsive React + TypeScript + Vite frontend. It builds to static files for GitHub Pages and includes a dashboard preview, study roadmap, skill-module previews, ten mock-exam slots, and an original interactive sample reading question.
+- `apps/web`: responsive React + TypeScript + Vite frontend. It builds to static files for GitHub Pages and includes a dashboard preview, study roadmap, skill modules with eight original starter lessons, ten mock-exam slots, and an original interactive sample reading question.
 - `apps/api`: Express + TypeScript API for Render, with health/readiness endpoints, learner registration/login, session management, profile updates, and a learner dashboard.
-- `apps/api/db/migrations`: ordered PostgreSQL migrations. Migration 001 defines learning/exam entities; migration 002 adds password hashes, opaque sessions, and learner progress.
+- `apps/api/db/migrations`: ordered PostgreSQL migrations. Migration 001 defines learning/exam entities; migration 002 adds password hashes, opaque sessions, and learner progress; migration 003 seeds the original starter curriculum (not yet applied to Neon).
 - `.github/workflows/ci.yml`: install, lint, typecheck, test, and build checks. T-02 PR #2 passed lint, typecheck, API tests, and build on its application-code commit; the latest documentation-only commit is awaiting CI.
 - `.github/workflows/deploy-pages.yml`: manual-only GitHub Pages deployment workflow.
 - `render.yaml`: Render service blueprint; it does not provision or change hosted services by itself.
@@ -40,14 +40,14 @@ Set `VITE_API_BASE_URL` to the API origin for the browser app. Set `DATABASE_URL
 ## Deployment model
 
 - GitHub Pages serves the static web build. Vite uses `/Testora/` in GitHub Actions builds. The deployment workflow is manual-only and requires GitHub Pages to be configured for Actions by the owner.
-- Render service `testora-api-eu` is live on the T-01 foundation at `https://testora-api-eu.onrender.com`. It uses the API Dockerfile; configure `WEB_ORIGIN` and `DATABASE_URL` securely before enabling T-02.
+- Render service `testora-api-eu` is live on the T-01 foundation at `https://testora-api-eu.onrender.com`. It uses the API Dockerfile; has `WEB_ORIGIN` and `DATABASE_URL` configured; T-02 source is not deployed yet.
 - Neon hosts PostgreSQL; only the API should connect to it. The SQL migration is not automatically applied.
 
-No production frontend deployment has been run. The dedicated Neon project `testora` and Render API service `testora-api-eu` have been created with owner approval. The API service currently runs without the Neon connection configured. Hosted environment changes, secrets, database migrations, and production deployments remain separate approval steps.
+No production frontend deployment has been run. The dedicated Neon project `testora` and Render API service `testora-api-eu` have been created with owner approval. The Render environment variables are saved but will take effect on the next deployment. Hosted environment changes, secrets, database migrations, and production deployments remain separate approval steps.
 
 ## Current limitations
 
-This is the first application foundation, not a production-ready exam platform. The T-02 account and dashboard code is implemented on its feature branch, but its migration is not applied to Neon and the Render environment is not yet wired to the database. Learner progress is currently a read model; lesson-completion writes will be added with the curriculum/practice phases. Full lesson content, ten exam question sets, audio recording/storage, calibrated speaking/writing evaluation, and billing remain future tasks. The ten exam cards are roadmap placeholders; only one original sample reading item is interactive today.
+This is the first application foundation, not a production-ready exam platform. T-02 account and dashboard code is implemented; migrations 001 and 002 have been applied to the dedicated Neon project and Render now has DATABASE_URL and WEB_ORIGIN configured (no T-02 deployment has been triggered). T-03 adds eight original starter lessons across four skills; migration 003 remains review-only. Learner progress is currently a read model; lesson-completion writes will be added with the curriculum/practice phases. Full lesson content, ten exam question sets, audio recording/storage, calibrated speaking/writing evaluation, and billing remain future tasks. The ten exam cards are roadmap placeholders; the T-03 lesson viewer is available in source but awaits migration 003 and deployment.
 
 ## Content and scoring integrity
 
