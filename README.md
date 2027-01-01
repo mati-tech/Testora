@@ -9,7 +9,7 @@ Testora is a guided TOEFL iBT preparation platform. It helps learners understand
 - `apps/web`: responsive React + TypeScript + Vite frontend. It builds to static files for GitHub Pages and includes a dashboard preview, study roadmap, skill-module previews, ten mock-exam slots, and an original interactive sample reading question.
 - `apps/api`: Express + TypeScript API for Render, with health/readiness endpoints, learner registration/login, session management, profile updates, and a learner dashboard.
 - `apps/api/db/migrations`: ordered PostgreSQL migrations. Migration 001 defines learning/exam entities; migration 002 adds password hashes, opaque sessions, and learner progress.
-- `.github/workflows/ci.yml`: install, lint, typecheck, test, and build checks. The current T-01 pull request passes all four CI stages.
+- `.github/workflows/ci.yml`: install, lint, typecheck, test, and build checks. T-02 PR #2 passed lint, typecheck, API tests, and build on its application-code commit; the latest documentation-only commit is awaiting CI.
 - `.github/workflows/deploy-pages.yml`: manual-only GitHub Pages deployment workflow.
 - `render.yaml`: Render service blueprint; it does not provision or change hosted services by itself.
 - `masterplan.md`, `AGENT.md`: product constraints, architecture, backlog, and collaboration workflow.
@@ -40,10 +40,10 @@ Set `VITE_API_BASE_URL` to the API origin for the browser app. Set `DATABASE_URL
 ## Deployment model
 
 - GitHub Pages serves the static web build. Vite uses `/Testora/` in GitHub Actions builds. The deployment workflow is manual-only and requires GitHub Pages to be configured for Actions by the owner.
-- Render runs the API service using `render.yaml` and the API Dockerfile. Review the blueprint and set `WEB_ORIGIN` and `DATABASE_URL` securely in Render before deployment.
+- Render service `testora-api-eu` is live on the T-01 foundation at `https://testora-api-eu.onrender.com`. It uses the API Dockerfile; configure `WEB_ORIGIN` and `DATABASE_URL` securely before enabling T-02.
 - Neon hosts PostgreSQL; only the API should connect to it. The SQL migration is not automatically applied.
 
-No production deployment has been run. No Testora-specific Render service or Neon project was found during the read-only account inventory. Hosted service creation/configuration, secrets, database migrations, and deployments require explicit owner approval.
+No production frontend deployment has been run. The dedicated Neon project `testora` and Render API service `testora-api-eu` have been created with owner approval. The API service currently runs without the Neon connection configured. Hosted environment changes, secrets, database migrations, and production deployments remain separate approval steps.
 
 ## Current limitations
 
