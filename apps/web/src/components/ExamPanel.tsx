@@ -87,7 +87,10 @@ export function ExamPanel({ apiBase, isAuthenticated, onSignIn }: Props) {
     const loaded = await fetch(`${apiBase}/api/v1/exam-attempts/${attemptId}`, { credentials:"include" });
     const payload = await loaded.json();
     if (!loaded.ok) throw new Error(payload.error?.message ?? "Could not load section questions.");
-    setAttempt(payload.attempt as Attempt);
+    const loadedAttempt = payload.attempt as Attempt;
+    setAttempt(loadedAttempt);
+    setAnswers(current => ({ ...Object.fromEntries(loadedAttempt.sections.flatMap(s => s.responses.map(r => [r.questionId, typeof r.response === "string" ? r.response : JSON.stringify(r.response)]))), ...current }));
+    setSaved(current => ({ ...Object.fromEntries(loadedAttempt.sections.flatMap(s => s.responses.map(r => [r.questionId,true]))), ...current }));
   };
   const saveAnswer = async (questionId: string) => {
     if (!attempt) return;
