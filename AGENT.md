@@ -12,17 +12,17 @@ Build Testora, a TOEFL iBT preparation platform for learners who need a guided p
 |---|---|---|
 | Product and engineering plan | ✅ | `masterplan.md`, `AGENT.md` |
 | Web application foundation | 🟡 | `apps/web/src/App.tsx`, `apps/web/src/styles.css` |
-| API health and metadata | 🟡 | `apps/api/src/app.ts`, `apps/api/src/index.ts` |
+| API, learner identity, dashboard | 🟡 | `apps/api/src/app.ts`, `apps/api/src/routes/learner.ts` |
 | Shared domain package | ❌ | Planned; current API contracts are local |
-| Initial database schema | 🟡 | `apps/api/db/migrations/001_initial_schema.sql` |
+| PostgreSQL schema and learner migrations | 🟡 | `apps/api/db/migrations/` |
 | CI quality workflow | ✅ | `.github/workflows/ci.yml` |
 | Production integrations | ❌ | Owner configuration required |
 
 ## 3. Architecture
 
 - **Frontend:** React + TypeScript + Vite, static build to GitHub Pages. Use `VITE_API_BASE_URL` for the public API origin and configure Vite's base path for the repository Pages URL.
-- **Backend:** Node.js + TypeScript + Express on Render. The backend is the only component allowed to access database credentials.
-- **Database:** Neon PostgreSQL. Keep SQL migrations in version control; do not run them against hosted databases without approval.
+- **Backend:** Node.js + TypeScript + Express on Render. The backend is the only component allowed to access database credentials. Learner passwords are scrypt-hashed; session cookies are opaque, HttpOnly, Secure in production, and stored as SHA-256 token hashes in PostgreSQL.
+- **Database:** Neon PostgreSQL. Keep SQL migrations in version control; do not run them against hosted databases without approval. Use bounded connection pooling and live database readiness checks.
 - **Build dependency placement:** Vite and its React plugin are root-level dev dependencies so the config and plugin resolve the same Vite type definitions in the npm workspace.
 - **Rejected alternatives:** Next.js full-stack hosting was rejected because GitHub Pages cannot run its server runtime. Supabase was rejected because the owner explicitly selected Neon and Render. Astro was rejected because the product needs rich interactive exam workflows.
 - **Testing/tooling:** npm workspaces, Vitest, ESLint, TypeScript, GitHub Actions, Docker for API packaging.
@@ -79,9 +79,9 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 - **Accept:** install, lint, typecheck, tests, and build pass; web build is static and Pages-base-path aware; API health endpoint works; docs are current; PR opened. **CI passed** on head `4bd579de1e90cc0f0a9ad5b345972f855e119d25`.
 
 ### T-02 — Learner identity and dashboard
-- **Status:** Planned
+- **Status:** Implemented · PR #2 ready for owner review · CI green. Hosted migration/configuration still gated.
 - **Description:** Add secure learner registration/login, profile, dashboard, and progress model.
-- **Accept:** auth flows tested; secrets remain server-side; dashboard uses authenticated API data.
+- **Accept:** registration/login validation, HttpOnly sessions, profile update, authenticated dashboard queries, and readiness checks are covered by API tests. CI run 14 passed on head 28d2a1f80a189bfb1686b6b64273f5daa9d6803b. End-to-end hosted auth awaits the approved migration and Render environment configuration.
 
 ### T-03 — Guided learning curriculum
 - **Status:** Planned

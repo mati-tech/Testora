@@ -14,3 +14,15 @@ Notable user-facing changes, grouped by reviewed project increments.
 - Verified green CI for lint, typecheck, tests, and build on PR #1.
 
 This is a development preview. It does not yet provide authentication, persisted learner data, complete exams, or official TOEFL scoring.
+
+
+## Unreleased — T-02 learner accounts
+
+- Added API registration and login with scrypt password hashing, normalized email addresses, and opaque server-side sessions.
+- Added HttpOnly session cookies, logout, session restoration, profile display-name updates, and authenticated dashboard queries.
+- Added a learner progress schema and ordered migration 002 (not applied to Neon).
+- Replaced configuration-only readiness with a bounded live PostgreSQL connectivity check.
+- Connected the frontend account panel and dashboard metrics to the authenticated API.
+- Added origin validation for credentialed browser mutations and expanded API tests.
+
+The hosted migration and Render database/browser-origin configuration remain owner-gated; the T-02 branch is not deployed.
