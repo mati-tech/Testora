@@ -5,21 +5,21 @@
 
 ## Snapshot
 
-T-01 is under owner review on PR #1. T-02 learner identity and dashboard implementation is on feat/T-02-learner-accounts; its pull request and CI validation are pending. The product is not yet production-ready.
+T-01 is under owner review on PR #1. T-02 learner identity and dashboard implementation is ready for owner review on [PR #2](https://github.com/mati-tech/Testora/pull/2). GitHub Actions run 14 passed on the PR head. The product is not yet production-ready.
 
 ## What works in the codebase
 
 - Responsive React/Vite learner workspace with overview, study roadmap, four skill previews, ten mock-exam placeholders, and one original interactive reading sample.
 - Express API health check, live PostgreSQL readiness check, learner registration/login, session restoration/logout, profile updates, and authenticated dashboard queries.
 - Ordered Neon-compatible migrations for learning/exam entities and learner credentials/sessions/progress (neither migration applied to the hosted database).
-- Dockerfile and Render blueprint for review; neither has been deployed.
+- Dockerfile and Render blueprint committed; the corrected Render API service is live at https://testora-api-eu.onrender.com on the T-01 foundation.
 - GitHub Actions CI and manual-only GitHub Pages deployment workflow.
-- Lint, typecheck, tests, and build all pass in GitHub Actions. The API has three passing tests; the web workspace currently has no dedicated test files.
+- Lint, typecheck, tests, and build all pass in GitHub Actions. The API has nine passing tests; the web workspace currently has no dedicated test files.
 
 ## In flight
 
 - **T-01:** Awaiting owner review on [PR #1](https://github.com/mati-tech/Testora/pull/1).
-- **T-02:** Implementation on feat/T-02-learner-accounts; CI and PR pending.
+- **T-02:** Ready for owner review on [PR #2](https://github.com/mati-tech/Testora/pull/2); CI run 14 green.
 
 ## Known limitations
 
@@ -31,8 +31,8 @@ T-01 is under owner review on PR #1. T-02 learner identity and dashboard impleme
 
 ## Owner approval required
 
-- Merge PR #1.
-- Hosted Neon migrations and Render environment variables (DATABASE_URL, WEB_ORIGIN).
+- Merge PR #1, then retarget/merge dependent PR #2.
+- Hosted Neon migrations 001 and 002 and Render environment variables (DATABASE_URL, WEB_ORIGIN).
 - Production GitHub Pages/Render deployments and hosted configuration changes.
 - Neon database migrations, secrets, paid APIs, and external integrations.
 
