@@ -2,7 +2,11 @@
 
 Notable user-facing changes, grouped by reviewed project increments.
 
-## Unreleased
+## Unreleased — T-01 platform foundation
 
-- Established the Testora TOEFL preparation product direction, hosting architecture, collaboration rules, and implementation backlog.
-- Application foundation is in progress; no learner-facing release has been published.
+- Added a responsive Testora learner workspace with a study roadmap, four skill-module previews, ten mock-exam placeholders, and an original interactive sample reading question.
+- Added a Render-ready Express API with health, readiness, and metadata endpoints.
+- Added an initial PostgreSQL schema migration for learners, lessons, mock exams, questions, attempts, and responses.
+- Added CI checks and local development instructions.
+
+This is a development preview. It does not yet provide authentication, persisted learner data, complete exams, or official TOEFL scoring.

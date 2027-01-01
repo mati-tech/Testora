@@ -5,23 +5,32 @@
 
 ## Snapshot
 
-The repository was empty at kickoff. Product documentation and the engineering backlog are bootstrapped. T-01 is in progress; the application foundation is not yet complete.
+The first application foundation has been committed to the T-01 feature branch and submitted for review. The product is a working UI/API scaffold, not yet a production-ready learning platform.
 
-## What works
+## What works in the codebase
 
-- Product scope and owner-selected hosting architecture are documented.
-- Task backlog and owner-gated operational rules are established.
+- Responsive React/Vite learner workspace with overview, study roadmap, four skill previews, ten mock-exam placeholders, and one original interactive reading sample.
+- Express API health check, readiness configuration check, and versioned metadata endpoint.
+- Initial Neon-compatible PostgreSQL schema migration (not applied to any hosted database).
+- Dockerfile and GitHub Actions quality workflow.
+- Developer setup and project coordination documentation.
 
 ## In flight
 
-- **T-01:** Static React/Vite frontend, Render-ready Express API, Neon schema foundation, shared contracts, tests, CI, and developer documentation.
+- **T-01:** Review and verify CI for the application foundation.
 
-## Blocked / needs owner
+## Known limitations
 
-- Production GitHub Pages, Render, and Neon configuration has not been inspected or changed.
-- No secrets or service URLs have been provisioned in the repository.
-- Hosted database migrations and deployments require explicit approval.
+- No learner authentication or persisted progress.
+- Learning modules and ten exam blueprints are placeholders, not complete exam content.
+- No listening media, speaking recorder, writing editor, or calibrated AI scoring.
+- API does not yet query Neon; readiness checks only for the presence of configuration.
+
+## Owner approval required
+
+- Production GitHub Pages/Render deployments and hosted configuration changes.
+- Neon production migrations, secrets, paid APIs, and external integrations.
 
 ## Next
 
-Complete T-01, verify local quality checks, and open a reviewable PR before moving to learner identity and dashboard work.
+Review and merge T-01 after CI passes; then implement T-02 learner identity and persisted dashboard state.
