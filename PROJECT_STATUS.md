@@ -53,7 +53,7 @@ T-01 through T-05 are implemented in source in the dependent pull-request chain 
 Complete T-08 CI and code review, then close the remaining release blockers in `SECURITY.md`: reproducible dependency lockfile, owner-approved migration 007 activation, account recovery/verification, same-site session validation, backup/restore, observability, reviewed exam content, and staging end-to-end checks. Keep all scoring clearly labeled as unofficial practice estimates. Hosted migrations and deployment remain owner-gated.
 
 
-## T-07 in progress
+## T-07 implemented in source
 
 - Authenticated analytics summarize saved lesson quick-check accuracy and lesson completion by skill, recent activity, and rules-based next steps.
 - No new migration is needed; queries use existing T-04 tables.
