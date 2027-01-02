@@ -8,3 +8,34 @@
 .exam-history{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 17px}.exam-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.exam-history-head b{font:700 13px Manrope;color:#30344f}.exam-history-head span,.exam-history-row small{font-size:10px;color:#9297aa}.exam-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #f1f1f6}.exam-history-row>span:first-child{display:grid;gap:4px}.exam-history-row b{font-size:11px;color:#444962}.exam-history-status{font-size:10px;color:#7e8499;text-transform:capitalize}@media(max-width:600px){.exam-history-head{align-items:flex-start;flex-direction:column}.exam-history-row{align-items:flex-start}}
 
 .exam-choice-list{display:grid;gap:8px;border:0;padding:0;margin:0}.exam-choice{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #e8e9f0;border-radius:9px;color:#424760;font-size:12px;line-height:1.55;cursor:pointer;transition:border-color .15s,background .15s}.exam-choice:hover{border-color:#cfc8fa;background:#fbfaff}.exam-choice.selected{border-color:#a89de9;background:#f7f5ff}.exam-choice input{margin:3px 0 0;accent-color:#6555c7;flex:0 0 auto}.exam-choice-letter{display:grid;place-items:center;flex:0 0 22px;height:22px;border-radius:6px;background:#f1effb;color:#6555c7;font-size:10px;font-weight:750}.exam-choice.selected .exam-choice-letter{background:#e8e3ff}
+
+/* T-06 formative writing and speaking feedback */
+.feedback-panel{max-width:850px;margin-top:18px;padding:24px}
+.feedback-panel h2{font:750 20px Manrope;color:#30344f;margin:7px 0}
+.feedback-intro{font-size:11px;line-height:1.7;color:#858ba0;max-width:690px;margin:0 0 18px}
+.feedback-label{display:block;font-size:11px;font-weight:700;color:#454a62;margin:12px 0 7px}
+.feedback-panel textarea{width:100%;min-height:160px;resize:vertical;border:1px solid #e4e5ee;border-radius:9px;padding:12px;font:12px/1.65 "DM Sans",sans-serif;color:#343950}
+.feedback-panel textarea:focus{outline:2px solid #dcd6ff;border-color:#a89de9}
+.feedback-compose-meta{display:flex;justify-content:space-between;gap:12px;margin:7px 0 13px;font-size:9px;color:#9297aa}
+.feedback-consent{display:flex;align-items:flex-start;gap:9px;font-size:10px;line-height:1.5;color:#686e83;margin:13px 0}
+.feedback-consent input{margin-top:2px;accent-color:#6555c7}
+.feedback-panel .button:disabled{opacity:.5;cursor:not-allowed}
+.feedback-gate{background:#f8f7ff;border:1px solid #eeebfc;border-radius:9px;padding:14px;color:#77718f;font-size:11px}
+.feedback-result{background:#faf9ff;border:1px solid #e9e5fb;border-radius:10px;padding:16px;margin-top:18px;color:#5f657b;font-size:11px;line-height:1.6}
+.feedback-result-head{display:flex;align-items:center;gap:8px;color:#4f469a;font-size:13px}
+.feedback-result>p{font-size:10px;color:#9297aa}
+.feedback-result h3,.feedback-history h3{font:700 12px Manrope;color:#343851;margin:15px 0 7px}
+.feedback-result ul{padding-left:19px;margin:5px 0}
+.feedback-result li{padding:3px 0}
+.feedback-limitation{color:#8b6a4d;font-size:10px}
+.feedback-result>small{display:block;border-top:1px solid #ebe8f6;padding-top:10px;margin-top:12px;color:#8b8fa1;font-size:9px}
+.feedback-status{font-size:10px;color:#8b6a4d}
+.feedback-history{border-top:1px solid #f0f0f5;margin-top:22px;padding-top:12px}
+.feedback-history-head,.feedback-history-item{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.feedback-history-head h3{margin:0}
+.feedback-history-item{padding:10px 0;border-top:1px solid #f1f1f6}
+.feedback-history-item>span{display:grid;gap:4px}
+.feedback-history-item b{font-size:10px;color:#4a4f67}
+.feedback-history-item small,.feedback-empty{font-size:9px;color:#9297aa}
+.feedback-history-item button{border:0;background:#f7f5ff;color:#7a6fd0;border-radius:7px;padding:7px}
+@media(max-width:600px){.feedback-panel{padding:17px}.feedback-compose-meta{flex-direction:column;gap:4px}}
