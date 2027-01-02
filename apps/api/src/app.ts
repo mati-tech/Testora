@@ -18,7 +18,7 @@ const envSchema = z.object({
 });
 
 export function createApp(options: { database?: Pool | null } = {}) {
-  const env = envSchema.parse({ NODE_ENV: process.env.NODE_ENV, WEB_ORIGIN: process.env.WEB_ORIGIN });
+  const env = envSchema.parse({ NODE_ENV: process.env.NODE_ENV, WEB_ORIGIN: process.env.WEB_ORIGIN, TRUST_PROXY_HOPS: process.env.TRUST_PROXY_HOPS });
   const db = options.database === undefined ? database : options.database;
   const app = express();
 
