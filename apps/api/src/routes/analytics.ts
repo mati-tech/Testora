@@ -29,10 +29,13 @@ export function learnerAnalyticsRouter(db: Queryable | null): Router {
      SELECT p.skill,p.total_lessons,COALESCE(c.completed_lessons,0)::int AS completed_lessons,
       COALESCE(a.attempts,0)::int AS attempts,COALESCE(a.correct,0)::int AS correct,a.last_practiced_at
      FROM published p LEFT JOIN completions c ON c.skill=p.skill LEFT JOIN attempts a ON a.skill=p.skill ORDER BY p.skill`,[learnerId]),
-    db.query<{day:string;activities:number}>(`SELECT activity_day::date::text AS day,COUNT(*)::int AS activities FROM (
-      SELECT attempted_at AS activity_day FROM lesson_attempts WHERE learner_id=$1 AND attempted_at>=now()-interval '14 days'
-      UNION ALL SELECT completed_at AS activity_day FROM lesson_completions WHERE learner_id=$1 AND completed_at>=now()-interval '14 days'
-     ) activity GROUP BY activity_day::date ORDER BY activity_day::date`,[learnerId])
+    db.query<{day:string;activities:number}>(`SELECT series.day::date::text AS day,COUNT(activity.activity_day)::int AS activities
+     FROM generate_series(current_date-interval '13 days',current_date,interval '1 day') AS series(day)
+     LEFT JOIN (
+      SELECT attempted_at AS activity_day FROM lesson_attempts WHERE learner_id=$1 AND attempted_at>=current_date-interval '13 days'
+      UNION ALL SELECT completed_at AS activity_day FROM lesson_completions WHERE learner_id=$1 AND completed_at>=current_date-interval '13 days'
+     ) activity ON activity.activity_day::date=series.day::date
+     GROUP BY series.day ORDER BY series.day`,[learnerId])
    ]);
    const skills=skillsResult.rows.map(item=>({skill:item.skill,totalLessons:item.total_lessons,completedLessons:item.completed_lessons,attempts:item.attempts,correct:item.correct,accuracy:item.attempts?Math.round(item.correct/item.attempts*100):null,lastPracticedAt:item.last_practiced_at}));
    const recommendations:Array<{skill:string;title:string;reason:string;basis:string}>=[];
