@@ -216,9 +216,12 @@ integration("mock exam PostgreSQL lifecycle", () => {
         .send({ email, password: "a-secure-passphrase-2027" }));
     }
     expect(attempts.slice(0, 5).every((item) => item.status === 401)).toBe(true);
-    expect(attempts[5].status).toBe(429);
-    expect(attempts[5].headers["retry-after"]).toBeDefined();
-    expect(attempts[5].body.error.code).toBe("AUTH_RATE_LIMITED");
+    const sixthAttempt = attempts[5];
+    expect(sixthAttempt).toBeDefined();
+    if (!sixthAttempt) throw new Error("Sixth rate-limit attempt was not recorded");
+    expect(sixthAttempt.status).toBe(429);
+    expect(sixthAttempt.headers["retry-after"]).toBeDefined();
+    expect(sixthAttempt.body.error.code).toBe("AUTH_RATE_LIMITED");
 
     const emailBucket = await pool.query(
       "SELECT count(*)::int AS total FROM auth_rate_limits WHERE bucket_hash=$1",
