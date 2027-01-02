@@ -22,7 +22,7 @@ export function createApp(options: { database?: Pool | null } = {}) {
 
   app.disable("x-powered-by");
   app.use(helmet());
-  app.use(cors({ origin: env.WEB_ORIGIN, credentials: true, methods: ["GET", "POST", "PATCH", "PUT", "OPTIONS"], allowedHeaders: ["Content-Type"] }));
+  app.use(cors({ origin: env.WEB_ORIGIN, credentials: true, methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"], allowedHeaders: ["Content-Type"] }));
   app.use(express.json({ limit: "1mb" }));
   app.use((request, response, next) => {
     const isMutation = ["POST", "PATCH", "PUT", "DELETE"].includes(request.method);
