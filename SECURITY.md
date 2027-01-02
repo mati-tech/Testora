@@ -20,7 +20,8 @@ This document records the minimum checks required before public production use. 
 
 ## Required before public launch
 
-- [ ] Run a fresh `npm audit --json`; triage every direct and transitive finding, update dependencies deliberately, and rerun all CI checks. The repository previously recorded seven findings (including high and critical severity); do not assume they remain unchanged.
+- [x] Run a full `npm audit --json`, identify direct and transitive findings, upgrade Vitest and Zod to patched major lines, and confirm the resolved graph is clean (CI run #86: zero vulnerabilities). CI now fails if a future audit reports vulnerabilities.
+- [ ] Commit a generated npm lockfile and move CI from `npm install` to `npm ci` so the clean dependency graph is reproducible.
 - [ ] Apply migration 007 to the target database after owner approval, then verify shared login/registration throttling across multiple API instances and restarts. The code uses bounded 15-minute windows and hashed IP/email bucket identifiers; expired buckets are cleaned opportunistically.
 - [ ] Decide and test the browser session topology. Separate GitHub Pages and Render site domains may be affected by third-party-cookie blocking. Prefer a same-site custom domain/reverse proxy and test sign-in, session restoration, authenticated requests, and logout in current browsers.
 - [ ] Add email verification, password reset/recovery, and expired-session cleanup with documented abuse controls.
@@ -37,7 +38,7 @@ This document records the minimum checks required before public production use. 
 
 1. Review and merge the dependent PR chain in order; do not merge a child branch before its base work.
 2. Back up the target database and verify the restore procedure.
-3. Apply reviewed migrations 003–006 to the intended environment only after explicit approval.
+3. Apply reviewed migrations 003–007 to the intended environment only after explicit approval.
 4. Configure API and web origins, secure secrets, database connectivity, monitoring, and same-site cookie strategy.
 5. Deploy the API, verify `/healthz` and `/readyz`, then deploy the static frontend through the approved workflow.
 6. Verify registration/login/session restoration/logout, lesson attempts/completion, mock exam lifecycle, feedback consent/history/deletion, and analytics.
@@ -45,7 +46,7 @@ This document records the minimum checks required before public production use. 
 
 ## Known limitations
 
-- The application does not yet have a persistent shared authentication rate limiter.
+- Shared login/registration throttling is implemented in source, but it is not active in hosted environments until migration 007 and the corresponding code are deployed with owner approval.
 - Email verification and password recovery are not implemented.
 - Cross-site cookie behavior has not been verified in real browsers or a production-like same-site domain.
 - This checklist does not certify compliance, penetration-test completion, backup success, or production readiness.
