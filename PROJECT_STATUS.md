@@ -50,7 +50,7 @@ T-01 through T-05 are implemented in source in the dependent pull-request chain 
 
 ## Next
 
-Finish T-06 review and CI, then plan the provider-backed feedback phase with a reviewed rubric, strict privacy/retention controls, provider failure handling, and calibrated validation. Keep all scoring clearly labeled as unofficial practice estimates. Hosted migrations and deployment remain owner-gated.
+Complete T-08 CI and code review, then close the remaining release blockers in `SECURITY.md`: dependency audit remediation, durable shared authentication throttling, account recovery/verification, same-site session validation, backup/restore, observability, reviewed exam content, and staging end-to-end checks. Keep all scoring clearly labeled as unofficial practice estimates. Hosted migrations and deployment remain owner-gated.
 
 
 ## T-07 in progress
