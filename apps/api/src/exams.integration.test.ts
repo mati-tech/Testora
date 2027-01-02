@@ -28,6 +28,7 @@ integration("mock exam PostgreSQL lifecycle", () => {
       "003_guided_curriculum.sql",
       "004_practice_progress.sql",
       "005_mock_exam_engine.sql",
+      "006_feedback_submissions.sql",
     ]) {
       const sql = await readFile(new URL("../db/migrations/" + migration, import.meta.url), "utf8");
       await pool.query(sql);
@@ -157,6 +158,35 @@ integration("mock exam PostgreSQL lifecycle", () => {
       else expect(persisted.rows[0].response_id).toBeNull();
       await pool.query("DELETE FROM exam_attempts WHERE id=$1", [concurrentAttemptId]);
     }
+  });
+
+
+  it("stores consented formative feedback and lets the learner delete it", async () => {
+    if (!app || !pool) throw new Error("Database setup did not complete");
+    const text = "Public libraries are important because they provide access to books and learning. For example, students can study in a quiet place. In addition, libraries help neighbors share resources.";
+    const created = await request(app)
+      .post("/api/v1/feedback")
+      .set("Cookie", cookie)
+      .send({ skill: "writing", responseText: text, consent: true });
+    expect(created.status).toBe(201);
+    expect(created.body.submission.feedback.score).toBeNull();
+    expect(created.body.submission.feedback.kind).toBe("formative_heuristic");
+    const stored = await pool.query(
+      "SELECT learner_id,skill,response_text,consented_at,feedback FROM feedback_submissions WHERE id=$1",
+      [created.body.submission.id],
+    );
+    expect(stored.rows[0].learner_id).toBe(learnerId);
+    expect(stored.rows[0].skill).toBe("writing");
+    expect(stored.rows[0].response_text).toBe(text);
+    expect(stored.rows[0].consented_at).not.toBeNull();
+    expect(stored.rows[0].feedback.score).toBeNull();
+
+    const deleted = await request(app)
+      .delete(`/api/v1/feedback/${created.body.submission.id}`)
+      .set("Cookie", cookie);
+    expect(deleted.status).toBe(204);
+    const remaining = await pool.query("SELECT id FROM feedback_submissions WHERE id=$1", [created.body.submission.id]);
+    expect(remaining.rows).toHaveLength(0);
   });
 
 });
