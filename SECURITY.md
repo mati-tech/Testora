@@ -61,3 +61,8 @@ This document records the minimum checks required before public production use. 
 - The API trusts only the explicitly configured reverse-proxy hop count. The Render Blueprint sets one hop; verify the deployed proxy topology before applying hosting configuration.
 - Unit coverage checks 429/Retry-After and fail-closed behavior; PostgreSQL integration coverage checks persistence across repeated requests.
 - This is not active in any hosted environment until migration 007 is applied and the corresponding code is deployed with owner approval.
+
+
+## Dependency audit findings (CI run 84)
+
+The audited npm install reported seven findings: three moderate, one high, and three critical. Affected packages were `@vitest/mocker`, `esbuild`, `tinypool`, `vite`, `vite-node`, `vitest`, and `zod`. npm reported a major-version remediation path through Vitest 4.1.12 and Zod 4.6.7. T-08 updates the direct Vitest and Zod dependencies to those patched major lines; the next CI audit must confirm the complete resolved graph has no remaining findings. A committed lockfile is still required for reproducible installs and reliable local audit reproduction.
