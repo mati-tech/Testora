@@ -35,7 +35,7 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Where:** npm workspace dependency graph
 - **Risk:** The initial CI install reported seven npm audit findings (three moderate, one high, three critical). The install output did not identify affected packages.
 - **Fix idea:** Run a full `npm audit --json`, identify direct versus transitive findings, and update or pin affected dependencies without blindly applying breaking upgrades.
-- **Status:** Open · security review required
+- **Status:** Open · security review required; no fresh audit/remediation has been verified
 
 ## IMP-006 — Authentication needs production abuse and recovery controls
 - **Severity:** High
@@ -83,3 +83,18 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Risk:** Overall completion totals do not show where practice is concentrated or which skills could use attention.
 - **Fix idea:** Summarize saved lesson activity by skill and provide explainable next steps without implying calibrated test performance.
 - **Status:** Addressed in T-07 source; CI and data validation pending.
+
+
+## IMP-012 — Authentication abuse controls are not yet production-grade
+- **Severity:** High
+- **Where:** `apps/api/src/routes/learner.ts`
+- **Risk:** Registration and login do not have a shared persistent rate limiter. An in-memory limiter would be bypassable across multiple Render instances and restarts.
+- **Fix idea:** Add a shared-store limiter with account and IP dimensions, bounded retention, safe Retry-After responses, and tests; review proxy/IP trust before enabling it.
+- **Status:** Open · intentionally not replaced with a non-durable per-process workaround
+
+## IMP-013 — Cross-site session cookie reliability needs deployment validation
+- **Severity:** High
+- **Where:** GitHub Pages frontend and Render API
+- **Risk:** Production cookies use Secure and SameSite=None, but browser third-party-cookie restrictions can still block sessions across unrelated site domains.
+- **Fix idea:** Prefer a same-site custom domain/reverse proxy, then test registration, refresh, authenticated reads, and logout in supported browsers.
+- **Status:** Open · owner-controlled hosting decision and end-to-end verification required
