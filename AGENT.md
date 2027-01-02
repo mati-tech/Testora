@@ -106,9 +106,10 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 - **Next acceptance work:** CI green; add a reviewed rubric and opt-in provider disclosure before any AI-backed evaluation. Any estimates require educator calibration and must be clearly unofficial.
 
 ### T-07 — Learner analytics and recommendations
-- **Status:** Planned
-- **Description:** Add history, skill trends, target-score planning, and recommendations.
-- **Accept:** metrics are derived from stored attempts and validated with tests.
+- **Status:** In progress · `feat/T-07-learner-analytics`
+- **Description:** Summarize saved lesson attempts and completions by skill, show recent activity, and provide transparent rules-based next steps.
+- **Implemented:** authenticated `/api/v1/analytics` endpoint, per-skill lesson completion and quick-check accuracy, 14-day activity, simple practice recommendations, dashboard insights panel, and unit plus PostgreSQL integration coverage. No new migration is required.
+- **Limitations:** Metrics cover lesson quick-checks only and are not calibrated TOEFL performance or time-on-task measures.
 
 ### T-08 — Release hardening
 - **Status:** Planned

@@ -5,7 +5,7 @@
 
 ## Snapshot
 
-T-01 through T-05 are implemented in source in the dependent pull-request chain (#1 → #2 → #3 → #4 → #5), all open and unmerged. T-05's latest CI run #58 passed lint, typecheck, unit tests, PostgreSQL 16 integration tests, and build on head `75ab423982587f8f2b66de655bfb9b622d9dcccb`. T-06 is in progress on `feat/T-06-writing-speaking-feedback`, PR #6 open in draft. No release is deployed and the product is not production-ready.
+T-01 through T-05 are implemented in source in the dependent pull-request chain (#1 → #2 → #3 → #4 → #5), all open and unmerged. T-05's latest CI run #58 passed lint, typecheck, unit tests, PostgreSQL 16 integration tests, and build on head `75ab423982587f8f2b66de655bfb9b622d9dcccb`. T-06 PR #6 passed CI runs #59–#64; T-07 is now in progress on `feat/T-07-learner-analytics`. No release is deployed and the product is not production-ready.
 
 ## What works in source
 
@@ -51,3 +51,10 @@ T-01 through T-05 are implemented in source in the dependent pull-request chain 
 ## Next
 
 Finish T-06 review and CI, then plan the provider-backed feedback phase with a reviewed rubric, strict privacy/retention controls, provider failure handling, and calibrated validation. Keep all scoring clearly labeled as unofficial practice estimates. Hosted migrations and deployment remain owner-gated.
+
+
+## T-07 in progress
+
+- Authenticated analytics summarize saved lesson quick-check accuracy and lesson completion by skill, recent activity, and rules-based next steps.
+- No new migration is needed; queries use existing T-04 tables.
+- Metrics explicitly exclude mock-exam scoring and do not claim TOEFL prediction.

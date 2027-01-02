@@ -204,4 +204,15 @@ integration("mock exam PostgreSQL lifecycle", () => {
     expect(remaining.rows).toHaveLength(0);
   });
 
+  it("returns learner-scoped analytics derived from saved practice and completion rows", async () => {
+    if (!app || !pool) throw new Error("Database setup did not complete");
+    const result = await request(app).get("/api/v1/analytics").set("Cookie", cookie);
+    expect(result.status).toBe(200);
+    expect(result.body.skills).toBeInstanceOf(Array);
+    expect(result.body.activity).toBeInstanceOf(Array);
+    expect(result.body.recommendations).toBeInstanceOf(Array);
+    expect(result.body.limitations.join(" ")).toContain("not full TOEFL performance");
+    expect(result.body.skills.every((item: { skill: string }) => ["reading","listening","writing","speaking"].includes(item.skill))).toBe(true);
+  });
+
 });
