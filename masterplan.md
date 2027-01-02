@@ -55,4 +55,4 @@ Follow `AGENT.md`, `improvement.md`, and `PROJECT_STATUS.md` before each session
 - Release acceptance remains blocked on a committed reproducible lockfile, owner-approved activation of migration 007, cross-site session validation, recovery/verification flows, backup/restore, observability, reviewed exam content, and owner-approved deployment.
 
 
-- T-08 implementation update: shared PostgreSQL-backed login/registration throttling added with migration 007, hashed bucket identifiers, 15-minute windows, explicit trusted-proxy-hop configuration, and unit/integration coverage. Hosted activation remains gated on owner approval.
+- T-08 implementation update: shared PostgreSQL-backed login/registration throttling added with migration 007, hashed bucket identifiers, 15-minute windows, optional IP buckets gated on explicit trusted-proxy-hop configuration, and unit/integration coverage. Hosted activation remains gated on owner approval.
