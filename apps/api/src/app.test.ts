@@ -7,6 +7,7 @@ describe("Testora API", () => {
   afterEach(() => {
     delete process.env.WEB_ORIGIN;
     delete process.env.NODE_ENV;
+    delete process.env.TRUST_PROXY_HOPS;
   });
 
   it("serves health without database credentials", async () => {
@@ -50,6 +51,7 @@ describe("Testora API", () => {
     let storedHash = "";
     const learner = { id: "learner-1", email: "reader@example.com", display_name: "Reader", created_at: new Date() };
     const query = vi.fn(async (sql: string, values?: unknown[]) => {
+      if (sql.includes("WITH expired AS")) return { rows: [{ allowed: true, retry_after: 1 }], rowCount: 1 };
       if (sql.startsWith("INSERT INTO learners")) {
         storedHash = String(values?.[2]);
         return { rows: [learner], rowCount: 1 };
@@ -72,6 +74,40 @@ describe("Testora API", () => {
       expect.stringContaining("INSERT INTO learner_sessions"),
       expect.arrayContaining(["learner-1", expect.any(String), expect.any(Date)]),
     );
+  });
+
+
+  it("throttles repeated login attempts and returns Retry-After", async () => {
+    const query = vi.fn(async (sql: string) => {
+      if (sql.includes("WITH expired AS")) return { rows: [{ allowed: false, retry_after: 240 }], rowCount: 1 };
+      throw new Error("The password lookup must not run after throttling");
+    });
+    const database = { query } as unknown as Pool;
+    const response = await request(createApp({ database }))
+      .post("/api/v1/auth/login")
+      .send({ email: "reader@example.com", password: "a-secure-passphrase-2027" });
+    expect(response.status).toBe(429);
+    expect(response.headers["retry-after"]).toBe("240");
+    expect(response.body.error.code).toBe("AUTH_RATE_LIMITED");
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+
+  it("fails closed when the shared authentication limiter is unavailable", async () => {
+    const query = vi.fn(async () => { throw new Error("rate limit table unavailable"); });
+    const database = { query } as unknown as Pool;
+    const response = await request(createApp({ database }))
+      .post("/api/v1/auth/login")
+      .send({ email: "reader@example.com", password: "a-secure-passphrase-2027" });
+    expect(response.status).toBe(503);
+    expect(response.body.error.code).toBe("AUTH_PROTECTION_UNAVAILABLE");
+  });
+
+  it("uses only the explicitly configured reverse-proxy hop count", async () => {
+    process.env.TRUST_PROXY_HOPS = "1";
+    const response = await request(createApp({ database: null }))
+      .get("/api/v1/meta")
+      .set("X-Forwarded-For", "203.0.113.10, 10.0.0.1");
+    expect(response.status).toBe(200);
   });
 
   it("rejects a write from an untrusted browser origin", async () => {
