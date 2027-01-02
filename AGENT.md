@@ -123,5 +123,5 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 ### T-08 security implementation update
 - Shared PostgreSQL-backed authentication throttling is implemented in `apps/api/src/routes/learner.ts`; migration 007 is `apps/api/db/migrations/007_auth_rate_limits.sql`.
 - Login and registration use hashed IP/email buckets and bounded 15-minute windows; rate-limit DB failures fail closed.
-- `TRUST_PROXY_HOPS` defaults to 0 and is explicitly set to 1 in the Render Blueprint. Verify proxy topology before production configuration.
+- `TRUST_PROXY_HOPS` defaults to 0. IP buckets are disabled unless an operator explicitly configures a trusted hop count; the current active Render service has no such setting. The Blueprint names the suspended `testora-api` service, while `testora-api-eu` is active. Reconcile before any Blueprint sync.
 - Integration tests apply migration 007 in the disposable PostgreSQL CI service. Never apply hosted migrations without explicit owner approval.
