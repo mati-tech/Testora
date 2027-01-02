@@ -45,7 +45,8 @@ describe("Testora API", () => {
     expect(response.body).toEqual({ learner: null });
   });
 
-  it("creates a learner with a hashed password and HttpOnly session cookie", async () => {
+  it("creates a learner with a hashed password and secure production session cookie", async () => {
+    process.env.NODE_ENV = "production";
     let storedHash = "";
     const learner = { id: "learner-1", email: "reader@example.com", display_name: "Reader", created_at: new Date() };
     const query = vi.fn(async (sql: string, values?: unknown[]) => {
@@ -65,6 +66,8 @@ describe("Testora API", () => {
     expect(storedHash).toMatch(/^scrypt:/);
     expect(storedHash).not.toContain("a-secure-passphrase-2027");
     expect(String(response.headers["set-cookie"])).toContain("HttpOnly");
+    expect(String(response.headers["set-cookie"])).toContain("Secure");
+    expect(String(response.headers["set-cookie"])).toContain("SameSite=None");
     expect(query).toHaveBeenCalledWith(
       expect.stringContaining("INSERT INTO learner_sessions"),
       expect.arrayContaining(["learner-1", expect.any(String), expect.any(Date)]),
@@ -91,6 +94,14 @@ describe("Testora API", () => {
     expect(response.headers["access-control-allow-methods"]).toContain("DELETE");
   });
 
+
+
+  it("sends baseline security headers and suppresses the Express signature", async () => {
+    const response = await request(createApp({ database: null })).get("/healthz");
+    expect(response.headers["x-powered-by"]).toBeUndefined();
+    expect(response.headers["x-content-type-options"]).toBe("nosniff");
+    expect(response.headers["x-frame-options"]).toBeDefined();
+  });
 
   it("prevents caching of learner API responses", async () => {
     const response = await request(createApp({ database: null })).get("/api/v1/meta");
