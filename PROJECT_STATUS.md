@@ -21,14 +21,16 @@ T-01 through T-05 are implemented in source in the dependent pull-request chain 
 ## Database and hosting
 
 - Neon migrations 001 and 002 were applied to the dedicated project with owner approval.
-- Migrations 003, 004, 005, and 006 are committed in feature branches but have NOT been applied to Neon.
-- Render API service `testora-api-eu` remains on T-01 foundation code. No T-02 through T-06 deployment has been triggered.
+- Migrations 003, 004, 005, 006, and 007 are committed in feature branches but have NOT been applied to Neon.
+- Render API service `testora-api-eu` remains on T-01 foundation code. No T-02 through T-08 deployment has been triggered.
 - No GitHub Pages frontend deployment has been run.
 
-## In flight
+## Milestones in review
 
-- **T-05:** PR #5 open against T-04. Latest head `75ab423982587f8f2b66de655bfb9b622d9dcccb`; CI run #58 passed all five quality stages including PostgreSQL integration tests. Migration 005 remains unapplied. Reviewed exam content and scoring are not included.
-- **T-06:** Branch `feat/T-06-writing-speaking-feedback`. Adds opt-in formative writing and speaking transcript feedback, persistence, history, deletion, and tests. Migration 006 is unapplied. A real AI provider and reviewed scoring rubric are deliberately not included yet.
+- **T-05:** PR #5 open against T-04. CI run #58 passed all five quality stages including PostgreSQL integration tests. Migration 005 remains unapplied. Reviewed exam content and scoring are not included.
+- **T-06:** PR #6 adds opt-in formative writing and speaking transcript feedback, persistence, history, deletion, and tests. CI runs #59–#64 passed. Migration 006 is unapplied; no real AI provider or reviewed scoring rubric is included.
+- **T-07:** PR #7 adds authenticated learner analytics, skill summaries, 14-day activity, and rules-based recommendations. CI run #66 passed on the PR head. No new migration is required.
+- **T-08:** PR #8 is a draft based on T-07. It adds API hardening, accessibility improvements, shared PostgreSQL auth throttling (migration 007), and patched dependency versions. CI run #90 passed lint, typecheck, unit/integration tests, build, and the zero-vulnerability npm audit gate. Later documentation-only changes are undergoing CI run #94.
 
 ## Known limitations and risks
 
@@ -39,12 +41,12 @@ T-01 through T-05 are implemented in source in the dependent pull-request chain 
 - Completion minutes are measured client-side from the current lesson-view session; reload restarts the timer.
 - No listening media pipeline or speaking audio recorder.
 - Cross-site session cookies between GitHub Pages and Render may be blocked by browser third-party-cookie policies.
-- npm install previously reported seven audit findings (3 moderate, 1 high, 3 critical); a targeted dependency security review is still required.
+- The initial dependency graph had seven audit findings (3 moderate, 1 high, 3 critical). T-08 upgrades Vitest and Zod; CI run #90 reports zero vulnerabilities and the CI audit is now a required gate. A committed lockfile is still needed for reproducible installs.
 
 ## Owner approval required
 
-- Merge PRs #1–#6 in dependency order after review.
-- Apply hosted migrations 003–006 only after review and explicit approval.
+- Review and merge PRs #1–#8 in dependency order after review; PR #8 is based on PR #7, which is based on PR #6.
+- Apply hosted migrations 003–007 only after review and explicit approval.
 - Deploy the integrated API and frontend only after explicit approval and end-to-end checks.
 - Production configuration, secrets, paid AI providers, external integrations, and data retention decisions remain gated.
 
