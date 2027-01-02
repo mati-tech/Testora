@@ -5,7 +5,7 @@
 
 ## Snapshot
 
-T-01 through T-04 are implemented in a dependent pull-request chain (#1 → #2 → #3 → #4). PR #4 is open and mergeable; its latest GitHub Actions CI run (run 22, head `0e0c5c9e50a237e62763b21e2e33e383e6bf4530`) passed. The product is not production-ready.
+T-01 through T-04 are implemented in a dependent pull-request chain (#1 → #2 → #3 → #4), and T-05 is in progress on PR #5. All five PRs remain open and unmerged. PR #4's implementation CI run (run 22, head `0e0c5c9e50a237e62763b21e2e33e383e6bf4530`) passed. T-05 implementation/test head passed all four CI stages in run #50; subsequent documentation-only commits are being validated. The product is not production-ready.
 
 ## What works in source
 
@@ -20,11 +20,13 @@ T-01 through T-04 are implemented in a dependent pull-request chain (#1 → #2 �
 ## Database and hosting
 
 - Neon migrations 001 and 002 were applied to the dedicated project with owner approval.
-- Migration 003 (curriculum) and migration 004 (practice/progress) are committed in feature branches but have NOT been applied to Neon.
-- Render API service `testora-api-eu` remains on T-01 foundation code. Environment variables are configured; no T-02/T-03/T-04 deployment has been triggered.
+- Migrations 003 (curriculum), 004 (practice/progress), and 005 (mock exam engine) are committed in feature branches but have NOT been applied to Neon.
+- Render API service `testora-api-eu` remains on T-01 foundation code. Environment variables are configured; no T-02/T-03/T-04/T-05 deployment has been triggered.
 - No GitHub Pages frontend deployment has been run.
 
 ## In flight
+
+- **T-05:** Initial API and responsive learner UI implemented on `feat/T-05-mock-exam-engine`, PR #5 open against T-04. Includes published exam catalogue, authenticated attempt start/load, per-section timers, safe question delivery only after section entry, response saving, attempt history/resume, accessible MCQ radio controls, and open-ended text responses. Migration 005 is committed but NOT applied. No reviewed exams are published yet; scoring, reviewed content, and full PostgreSQL-backed lifecycle/concurrency tests remain outstanding. Implementation/test head passed all four CI stages in run #50; subsequent documentation-only commits are being validated.
 
 - **T-01:** PR #1 open.
 - **T-02:** PR #2 open; depends on PR #1.
@@ -33,7 +35,7 @@ T-01 through T-04 are implemented in a dependent pull-request chain (#1 → #2 �
 
 ## Known limitations and risks
 
-- PRs #1–#4 remain unmerged; dependent PR order must be respected.
+- PRs #1–#5 remain unmerged; dependent PR order must be respected.
 - Practice attempts currently cover lesson quick-check multiple-choice items, not the full TOEFL question bank or timed mock exams.
 - Curriculum responses include instructional answer keys and rationales in the lesson payload. This is acceptable only for low-stakes learning quick checks, not secure assessment.
 - Completion minutes are measured client-side from the current lesson-view session and capped; a reload restarts the timer.
@@ -50,4 +52,4 @@ T-01 through T-04 are implemented in a dependent pull-request chain (#1 → #2 �
 
 ## Next
 
-Proceed to T-05 — mock exam experience — on a branch based on T-04. Define exam blueprints, section timing, question delivery, response capture, and submission lifecycle. Keep all mock exam content original or appropriately licensed and label any future scores as unofficial estimates. Hosted migration and deployment remain owner-gated.
+Continue T-05 with PostgreSQL-backed lifecycle/timing/concurrency tests, then plan reviewed original exam content and scoring/review workflows. Keep all mock exam content original or appropriately licensed and label any future scores as unofficial estimates. Hosted migration and deployment remain owner-gated.

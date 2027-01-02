@@ -6,6 +6,7 @@ import { database, checkDatabase } from "./lib/database.js";
 import { learnerRouter } from "./routes/learner.js";
 import { curriculumRouter } from "./routes/curriculum.js";
 import { practiceRouter } from "./routes/practice.js";
+import { examRouter } from "./routes/exams.js";
 import type { Pool } from "pg";
 
 const envSchema = z.object({
@@ -20,7 +21,7 @@ export function createApp(options: { database?: Pool | null } = {}) {
 
   app.disable("x-powered-by");
   app.use(helmet());
-  app.use(cors({ origin: env.WEB_ORIGIN, credentials: true, methods: ["GET", "POST", "PATCH", "OPTIONS"], allowedHeaders: ["Content-Type"] }));
+  app.use(cors({ origin: env.WEB_ORIGIN, credentials: true, methods: ["GET", "POST", "PATCH", "PUT", "OPTIONS"], allowedHeaders: ["Content-Type"] }));
   app.use(express.json({ limit: "1mb" }));
   app.use((request, response, next) => {
     const isMutation = ["POST", "PATCH", "PUT", "DELETE"].includes(request.method);
@@ -40,6 +41,7 @@ export function createApp(options: { database?: Pool | null } = {}) {
   app.use("/api/v1", learnerRouter(db));
   app.use("/api/v1", curriculumRouter(db));
   app.use("/api/v1", practiceRouter(db));
+  app.use("/api/v1", examRouter(db));
   app.use((_request, response) => response.status(404).json({ error: { code: "NOT_FOUND", message: "The requested resource was not found." } }));
 
   const errors: ErrorRequestHandler = (error, _request, response, _next) => {
