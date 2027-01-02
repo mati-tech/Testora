@@ -37,3 +37,11 @@ The initial implementation is a development foundation, not a production-ready e
 ## Collaboration
 
 Follow `AGENT.md`, `improvement.md`, and `PROJECT_STATUS.md` before each session. Work one task per feature branch and PR, use Conventional Commits, keep changes cohesive, and update every affected Markdown document in place.
+
+
+### T-07 — Learner analytics and recommendations
+
+- Add an authenticated analytics endpoint using existing lesson attempt and completion records.
+- Show completion and saved quick-check accuracy by skill, 14-day activity, and simple next-step recommendations.
+- Clearly disclose data coverage and avoid treating lesson quick-check accuracy as TOEFL performance.
+- No database migration or external provider is required.
