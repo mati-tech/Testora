@@ -210,6 +210,7 @@ integration("mock exam PostgreSQL lifecycle", () => {
     expect(result.status).toBe(200);
     expect(result.body.skills).toBeInstanceOf(Array);
     expect(result.body.activity).toBeInstanceOf(Array);
+    expect(result.body.activity).toHaveLength(14);
     expect(result.body.recommendations).toBeInstanceOf(Array);
     expect(result.body.limitations.join(" ")).toContain("not full TOEFL performance");
     expect(result.body.skills.every((item: { skill: string }) => ["reading","listening","writing","speaking"].includes(item.skill))).toBe(true);
