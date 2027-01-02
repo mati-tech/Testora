@@ -209,25 +209,23 @@ integration("mock exam PostgreSQL lifecycle", () => {
   it("persists login throttling across requests using shared PostgreSQL buckets", async () => {
     if (!app || !pool) throw new Error("Database setup did not complete");
     const email = `rate-limit-${randomBytes(8).toString("hex")}@test.invalid`;
-    const attempts = [];
-    for (let index = 0; index < 6; index += 1) {
-      attempts.push(await request(app)
+    const attempts = await Promise.all(Array.from({ length: 6 }, () =>
+      request(app)
         .post("/api/v1/auth/login")
-        .send({ email, password: "a-secure-passphrase-2027" }));
-    }
-    expect(attempts.slice(0, 5).every((item) => item.status === 401)).toBe(true);
-    const sixthAttempt = attempts[5];
-    expect(sixthAttempt).toBeDefined();
-    if (!sixthAttempt) throw new Error("Sixth rate-limit attempt was not recorded");
-    expect(sixthAttempt.status).toBe(429);
-    expect(sixthAttempt.headers["retry-after"]).toBeDefined();
-    expect(sixthAttempt.body.error.code).toBe("AUTH_RATE_LIMITED");
+        .send({ email, password: "a-secure-passphrase-2027" }),
+    ));
+    expect(attempts.filter((item) => item.status === 401)).toHaveLength(5);
+    const limited = attempts.filter((item) => item.status === 429);
+    expect(limited).toHaveLength(1);
+    expect(limited[0]?.headers["retry-after"]).toBeDefined();
+    expect(limited[0]?.body.error.code).toBe("AUTH_RATE_LIMITED");
 
     const emailBucket = await pool.query(
-      "SELECT count(*)::int AS total FROM auth_rate_limits WHERE bucket_hash=$1",
+      "SELECT request_count FROM auth_rate_limits WHERE bucket_hash=$1",
       [createHash("sha256").update(`testora:auth:v1:login:email:${email}`).digest("hex")],
     );
-    expect(emailBucket.rows[0].total).toBe(1);
+    expect(emailBucket.rows).toHaveLength(1);
+    expect(emailBucket.rows[0]?.request_count).toBe(6);
   });
 
   it("returns learner-scoped analytics derived from saved practice and completion rows", async () => {
