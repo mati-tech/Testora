@@ -133,13 +133,25 @@ export function examRouter(db: Queryable | null): Router {
     try {
       const learnerId = await learner(request);
       if (!learnerId) { response.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Sign in to submit an exam." } }); return; }
-      const result = await db.query<{ id: string; status: string; submitted_at: Date }>(
-        "UPDATE exam_attempts SET status='submitted',submitted_at=COALESCE(submitted_at,now()),updated_at=now() WHERE id=$1 AND learner_id=$2 AND status IN ('in_progress','submitted') RETURNING id,status,submitted_at",
-        [parsed.data, learnerId],
-      );
-      if (!result.rows[0]) { response.status(404).json({ error: { code: "ATTEMPT_NOT_FOUND", message: "This active exam attempt was not found." } }); return; }
-      await db.query("UPDATE exam_attempt_sections SET submitted_at=COALESCE(submitted_at,now()) WHERE attempt_id=$1", [parsed.data]);
-      response.json({ submitted: true, attempt: result.rows[0], scoring: "practice_estimates_only" });
+      const client = await db.connect();
+      try {
+        await client.query("BEGIN");
+        const result = await client.query<{ id: string; status: string; submitted_at: Date }>(
+          "UPDATE exam_attempts SET status='submitted',submitted_at=COALESCE(submitted_at,now()),updated_at=now() WHERE id=$1 AND learner_id=$2 AND status IN ('in_progress','submitted') RETURNING id,status,submitted_at",
+          [parsed.data, learnerId],
+        );
+        if (!result.rows[0]) {
+          await client.query("ROLLBACK");
+          response.status(404).json({ error: { code: "ATTEMPT_NOT_FOUND", message: "This active exam attempt was not found." } });
+          return;
+        }
+        await client.query("UPDATE exam_attempt_sections SET submitted_at=COALESCE(submitted_at,now()) WHERE attempt_id=$1", [parsed.data]);
+        await client.query("COMMIT");
+        response.json({ submitted: true, attempt: result.rows[0], scoring: "practice_estimates_only" });
+      } catch {
+        await client.query("ROLLBACK");
+        throw new Error("Exam submission transaction failed.");
+      } finally { client.release(); }
     } catch { response.status(500).json({ error: { code: "EXAM_SUBMIT_FAILED", message: "The exam could not be submitted." } }); }
   });
 
