@@ -75,3 +75,11 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Risk:** The first feedback slice counts basic text features and offers structure prompts. It does not evaluate task fulfillment, language quality, pronunciation, delivery, or rubric-level performance.
 - **Fix idea:** Before introducing AI evaluation, approve a transparent rubric with educators, add an opt-in provider disclosure and data-retention policy, validate model output against a strict schema, test provider failures and privacy boundaries, and calibrate any estimated score against reviewed examples.
 - **Status:** Open · T-06 foundation explicitly avoids AI and TOEFL score claims
+
+
+## IMP-011 — Learners lack a transparent view of skill-level practice signals
+- **Severity:** Medium
+- **Where:** Overview dashboard and persisted lesson attempts/completions
+- **Risk:** Overall completion totals do not show where practice is concentrated or which skills could use attention.
+- **Fix idea:** Summarize saved lesson activity by skill and provide explainable next steps without implying calibrated test performance.
+- **Status:** Addressed in T-07 source; CI and data validation pending.
