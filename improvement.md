@@ -82,7 +82,7 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Where:** Overview dashboard and persisted lesson attempts/completions
 - **Risk:** Overall completion totals do not show where practice is concentrated or which skills could use attention.
 - **Fix idea:** Summarize saved lesson activity by skill and provide explainable next steps without implying calibrated test performance.
-- **Status:** Addressed in T-07 source; CI and data validation pending.
+- **Status:** Addressed in T-07 source; CI run #66 passed. Hosted data validation remains pending until approved migrations and deployment.
 
 
 ## IMP-012 — Authentication abuse controls are not yet production-grade
