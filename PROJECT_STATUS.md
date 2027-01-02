@@ -1,55 +1,53 @@
 # Project status
 
-**As of:** 2027-01-01  
+**As of:** 2027-01-02  
 **Repository:** `mati-tech/Testora`
 
 ## Snapshot
 
-T-01 through T-04 are implemented in a dependent pull-request chain (#1 → #2 → #3 → #4), and T-05 is in progress on PR #5. All five PRs remain open and unmerged. PR #4's implementation CI run (run 22, head `0e0c5c9e50a237e62763b21e2e33e383e6bf4530`) passed. T-05 implementation/test head passed all four CI stages in run #50; subsequent documentation-only commits are being validated. The product is not production-ready.
+T-01 through T-05 are implemented in source in the dependent pull-request chain (#1 → #2 → #3 → #4 → #5), all open and unmerged. T-05's latest CI run #58 passed lint, typecheck, unit tests, PostgreSQL 16 integration tests, and build on head `75ab423982587f8f2b66de655bfb9b622d9dcccb`. T-06 is now in progress on `feat/T-06-writing-speaking-feedback`; its pull request is being prepared. No release is deployed and the product is not production-ready.
 
 ## What works in source
 
 - Responsive React/Vite learner workspace, account panel, dashboard, study roadmap, and four skill modules.
-- Eight original starter lessons (two per skill), served by published-curriculum API endpoints.
+- Eight original starter lessons and published-curriculum API endpoints.
 - Learner registration/login, opaque HttpOnly sessions, profile updates, and authenticated dashboard queries.
-- Authenticated lesson quick-check attempts saved to PostgreSQL and graded deterministically by the API.
-- Idempotent lesson completion records and per-skill completed-lesson/study-minute summaries.
-- Curriculum UI supports saving answers and marking lessons complete; dashboard refreshes after completion.
-- GitHub Actions CI and manual-only GitHub Pages deployment workflow.
+- Authenticated lesson quick-check attempts, deterministic grading, idempotent lesson completion, and per-skill progress summaries.
+- Mock exam catalogue, authenticated attempt creation/retrieval/resume, section timing, safe question delivery, response saving, and atomic submission.
+- Exam library and attempt workspace with section navigation, countdown, save feedback, attempt history, resume, accessible MCQ controls, and open-ended response fields.
+- PostgreSQL-backed exam lifecycle tests cover section start, response persistence, submission/retry, timeout rejection, and concurrent response-save/submission races.
+- T-06 formative writing/speaking feedback foundation: explicit consent, learner-owned storage, feedback history/deletion, and responsive workspace. The current feedback is transparent heuristic coaching, not AI evaluation or TOEFL scoring.
 
 ## Database and hosting
 
 - Neon migrations 001 and 002 were applied to the dedicated project with owner approval.
-- Migrations 003 (curriculum), 004 (practice/progress), and 005 (mock exam engine) are committed in feature branches but have NOT been applied to Neon.
-- Render API service `testora-api-eu` remains on T-01 foundation code. Environment variables are configured; no T-02/T-03/T-04/T-05 deployment has been triggered.
+- Migrations 003, 004, 005, and 006 are committed in feature branches but have NOT been applied to Neon.
+- Render API service `testora-api-eu` remains on T-01 foundation code. No T-02 through T-06 deployment has been triggered.
 - No GitHub Pages frontend deployment has been run.
 
 ## In flight
 
-- **T-05:** Initial API and responsive learner UI implemented on `feat/T-05-mock-exam-engine`, PR #5 open against T-04. Includes published exam catalogue, authenticated attempt start/load, per-section timers, safe question delivery only after section entry, response saving, attempt history/resume, accessible MCQ radio controls, and open-ended text responses. Migration 005 is committed but NOT applied. No reviewed exams are published yet; scoring, reviewed content, and full PostgreSQL-backed lifecycle/concurrency tests remain outstanding. Implementation/test head passed all four CI stages in run #50; subsequent documentation-only commits are being validated.
-
-- **T-01:** PR #1 open.
-- **T-02:** PR #2 open; depends on PR #1.
-- **T-03:** PR #3 open; depends on PR #2.
-- **T-04:** PR #4 open; depends on PR #3. CI run 22 passed all configured stages.
+- **T-05:** PR #5 open against T-04. Latest head `75ab423982587f8f2b66de655bfb9b622d9dcccb`; CI run #58 passed all five quality stages including PostgreSQL integration tests. Migration 005 remains unapplied. Reviewed exam content and scoring are not included.
+- **T-06:** Branch `feat/T-06-writing-speaking-feedback`. Adds opt-in formative writing and speaking transcript feedback, persistence, history, deletion, and tests. Migration 006 is unapplied. A real AI provider and reviewed scoring rubric are deliberately not included yet.
 
 ## Known limitations and risks
 
-- PRs #1–#5 remain unmerged; dependent PR order must be respected.
-- Practice attempts currently cover lesson quick-check multiple-choice items, not the full TOEFL question bank or timed mock exams.
-- Curriculum responses include instructional answer keys and rationales in the lesson payload. This is acceptable only for low-stakes learning quick checks, not secure assessment.
-- Completion minutes are measured client-side from the current lesson-view session and capped; a reload restarts the timer.
-- No listening media, speaking recorder, writing editor, or calibrated AI scoring.
+- PRs #1–#6 remain unmerged; dependent PR order must be respected.
+- No reviewed full-length exam content, audio assets, calibrated scoring, or detailed answer review.
+- T-06's current feedback is a small transparent text-structure heuristic, not AI evaluation, educator grading, or a TOEFL estimate. Speaking feedback is transcript-only and cannot assess pronunciation or delivery.
+- Curriculum lesson quick-check payloads include instructional answer keys and rationales; this is acceptable only for low-stakes instructional practice.
+- Completion minutes are measured client-side from the current lesson-view session; reload restarts the timer.
+- No listening media pipeline or speaking audio recorder.
 - Cross-site session cookies between GitHub Pages and Render may be blocked by browser third-party-cookie policies.
-- npm install reported seven audit findings (3 moderate, 1 high, 3 critical); dependencies still need a targeted security review.
+- npm install previously reported seven audit findings (3 moderate, 1 high, 3 critical); a targeted dependency security review is still required.
 
 ## Owner approval required
 
-- Merge PRs #1–#4 in dependency order after review.
-- Apply hosted migrations 003 and 004 only after review and explicit approval.
+- Merge PRs #1–#6 in dependency order after review.
+- Apply hosted migrations 003–006 only after review and explicit approval.
 - Deploy the integrated API and frontend only after explicit approval and end-to-end checks.
-- Production configuration, secrets, paid APIs, and external integrations remain gated.
+- Production configuration, secrets, paid AI providers, external integrations, and data retention decisions remain gated.
 
 ## Next
 
-Continue T-05 with PostgreSQL-backed lifecycle/timing/concurrency tests, then plan reviewed original exam content and scoring/review workflows. Keep all mock exam content original or appropriately licensed and label any future scores as unofficial estimates. Hosted migration and deployment remain owner-gated.
+Finish T-06 review and CI, then plan the provider-backed feedback phase with a reviewed rubric, strict privacy/retention controls, provider failure handling, and calibrated validation. Keep all scoring clearly labeled as unofficial practice estimates. Hosted migrations and deployment remain owner-gated.
