@@ -81,6 +81,16 @@ describe("Testora API", () => {
     expect(response.body.error.code).toBe("ORIGIN_NOT_ALLOWED");
   });
 
+  it("allows authenticated feedback deletion through the configured cross-origin API", async () => {
+    process.env.WEB_ORIGIN = "https://mati-tech.github.io";
+    const response = await request(createApp({ database: null }))
+      .options("/api/v1/feedback/00000000-0000-4000-8000-000000000001")
+      .set("Origin", "https://mati-tech.github.io")
+      .set("Access-Control-Request-Method", "DELETE");
+    expect(response.status).toBe(204);
+    expect(response.headers["access-control-allow-methods"]).toContain("DELETE");
+  });
+
   it("returns a structured 404", async () => {
     const response = await request(createApp({ database: null })).get("/missing");
     expect(response.status).toBe(404);

@@ -96,13 +96,14 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 ### T-05 — Mock exam experience
 - **Status:** Draft · PR #5 · `feat/T-05-mock-exam-engine`
 - **Description:** Build secure exam catalogue and authenticated attempt lifecycle, section timing, private answer keys, response capture, and submission.
-- **Implemented in current branch:** published-exam catalogue; authenticated attempt creation and retrieval; section clocks that start on learner entry; question delivery without answer keys; response persistence with timeout checks; submission endpoint; responsive learner exam library, recent-attempt history and resume flow; section questions are withheld until that section starts; accessible MCQ radio controls and open-ended text responses; migration 005. The implementation/test head passed lint, typecheck, tests, and build in CI run #50; subsequent documentation-only commits are being validated. API tests cover validation, auth/ownership, hidden question delivery, and response-save guards; PostgreSQL integration, concurrency, timeout-boundary, and submission retry tests remain outstanding. Reviewed published content and scoring are not included.
+- **Implemented in current branch:** published-exam catalogue; authenticated attempt creation and retrieval; section clocks that start on learner entry; question delivery without answer keys; response persistence with timeout checks; submission endpoint; responsive learner exam library, recent-attempt history and resume flow; section questions are withheld until that section starts; accessible MCQ radio controls and open-ended text responses; migration 005. Latest T-05 head `75ab423982587f8f2b66de655bfb9b622d9dcccb` passed lint, typecheck, unit tests, PostgreSQL 16 integration tests, and build in CI run #58. Integration coverage includes response persistence, submission retry, timeout rejection, and concurrent response-save/submission races. Reviewed published content and scoring are not included.
 - **Accept:** API and UI exam flow are end-to-end tested; answer keys remain server-side; content completeness and rights are reviewed; no official-score claims. Migration 005 and deployment remain owner-gated.
 
 ### T-06 — Writing and speaking feedback
-- **Status:** Planned
-- **Description:** Add rubric-based AI-assisted feedback with transparent estimated scores and privacy controls.
-- **Accept:** evaluation is server-side, opt-in, schema-validated, tested, and clearly labeled as unofficial.
+- **Status:** In progress · `feat/T-06-writing-speaking-feedback`
+- **Description:** Establish authenticated, explicit-consent writing and speaking transcript feedback, learner-owned persistence, history, and deletion. The first slice uses transparent formative heuristics only; no AI provider or TOEFL score is claimed.
+- **Implemented:** API validation, consent timestamp, private learner-scoped storage, history and delete endpoints, responsive Writing/Speaking workspace, and unit plus PostgreSQL integration coverage. Migration 006 is committed but not applied.
+- **Next acceptance work:** CI green; add a reviewed rubric and opt-in provider disclosure before any AI-backed evaluation. Any estimates require educator calibration and must be clearly unofficial.
 
 ### T-07 — Learner analytics and recommendations
 - **Status:** Planned
