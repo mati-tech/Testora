@@ -14,6 +14,7 @@ import type { Pool } from "pg";
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   WEB_ORIGIN: z.string().url().default("http://localhost:5173"),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
 });
 
 export function createApp(options: { database?: Pool | null } = {}) {
@@ -21,6 +22,8 @@ export function createApp(options: { database?: Pool | null } = {}) {
   const db = options.database === undefined ? database : options.database;
   const app = express();
 
+  // Trust only the explicitly configured number of reverse-proxy hops.
+  app.set("trust proxy", env.TRUST_PROXY_HOPS);
   app.disable("x-powered-by");
   app.use(helmet());
   app.use(cors({ origin: env.WEB_ORIGIN, credentials: true, methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"], allowedHeaders: ["Content-Type"] }));
