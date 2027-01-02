@@ -45,3 +45,14 @@ Follow `AGENT.md`, `improvement.md`, and `PROJECT_STATUS.md` before each session
 - Show completion and saved quick-check accuracy by skill, 14-day activity, and simple next-step recommendations.
 - Clearly disclose data coverage and avoid treating lesson quick-check accuracy as TOEFL performance.
 - No database migration or external provider is required.
+
+
+### T-08 — Release hardening
+
+- Prevent browser/shared-cache storage of private API responses and return safe client errors for malformed or oversized JSON.
+- Improve keyboard navigation, focus visibility, landmark/current-page semantics, and reduced-motion behavior.
+- Add operational security and release checklists without claiming that owner-controlled hosting, backups, rate limiting, or production readiness are complete.
+- Release acceptance remains blocked on a committed reproducible lockfile, owner-approved activation of migration 007, cross-site session validation, recovery/verification flows, backup/restore, observability, reviewed exam content, and owner-approved deployment.
+
+
+- T-08 implementation update: shared PostgreSQL-backed login/registration throttling added with migration 007, hashed bucket identifiers, 15-minute windows, optional IP buckets gated on explicit trusted-proxy-hop configuration, and unit/integration coverage. Hosted activation remains gated on owner approval.

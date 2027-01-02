@@ -29,6 +29,7 @@ integration("mock exam PostgreSQL lifecycle", () => {
       "004_practice_progress.sql",
       "005_mock_exam_engine.sql",
       "006_feedback_submissions.sql",
+      "007_auth_rate_limits.sql",
     ]) {
       const sql = await readFile(new URL("../db/migrations/" + migration, import.meta.url), "utf8");
       await pool.query(sql);
@@ -204,12 +205,36 @@ integration("mock exam PostgreSQL lifecycle", () => {
     expect(remaining.rows).toHaveLength(0);
   });
 
+
+  it("persists login throttling across requests using shared PostgreSQL buckets", async () => {
+    if (!app || !pool) throw new Error("Database setup did not complete");
+    const email = `rate-limit-${randomBytes(8).toString("hex")}@test.invalid`;
+    const attempts = await Promise.all(Array.from({ length: 6 }, () =>
+      request(app)
+        .post("/api/v1/auth/login")
+        .send({ email, password: "a-secure-passphrase-2027" }),
+    ));
+    expect(attempts.filter((item) => item.status === 401)).toHaveLength(5);
+    const limited = attempts.filter((item) => item.status === 429);
+    expect(limited).toHaveLength(1);
+    expect(limited[0]?.headers["retry-after"]).toBeDefined();
+    expect(limited[0]?.body.error.code).toBe("AUTH_RATE_LIMITED");
+
+    const emailBucket = await pool.query(
+      "SELECT request_count FROM auth_rate_limits WHERE bucket_hash=$1",
+      [createHash("sha256").update(`testora:auth:v1:login:email:${email}`).digest("hex")],
+    );
+    expect(emailBucket.rows).toHaveLength(1);
+    expect(emailBucket.rows[0]?.request_count).toBe(6);
+  });
+
   it("returns learner-scoped analytics derived from saved practice and completion rows", async () => {
     if (!app || !pool) throw new Error("Database setup did not complete");
     const result = await request(app).get("/api/v1/analytics").set("Cookie", cookie);
     expect(result.status).toBe(200);
     expect(result.body.skills).toBeInstanceOf(Array);
     expect(result.body.activity).toBeInstanceOf(Array);
+    expect(result.body.activity).toHaveLength(14);
     expect(result.body.recommendations).toBeInstanceOf(Array);
     expect(result.body.limitations.join(" ")).toContain("not full TOEFL performance");
     expect(result.body.skills.every((item: { skill: string }) => ["reading","listening","writing","speaking"].includes(item.skill))).toBe(true);

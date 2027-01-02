@@ -50,6 +50,69 @@ async function verifyPassword(password: string, stored: string): Promise<boolean
   return timingSafeEqual(expected, actual);
 }
 
+type AuthRateLimit = { allowed: boolean; retry_after: number };
+
+async function checkAuthRateLimit(
+  db: Queryable,
+  request: Request,
+  route: "login" | "register",
+  email: string,
+): Promise<AuthRateLimit> {
+  // Store only SHA-256 bucket identifiers, never raw email addresses or IP addresses.
+  const buckets: string[] = [];
+  const limits: number[] = [];
+  // Do not count the Render edge proxy as a shared client IP. Enable IP buckets
+  // only when the operator has explicitly configured the trusted proxy hop count.
+  const trustedProxyHops = request.app.get("trust proxy");
+  if (typeof trustedProxyHops === "number" && trustedProxyHops > 0) {
+    const ip = request.ip || request.socket.remoteAddress || "unknown";
+    buckets.push(createHash("sha256").update(`testora:auth:v1:${route}:ip:${ip}`).digest("hex"));
+    limits.push(route === "login" ? 30 : 20);
+  }
+  buckets.push(createHash("sha256").update(`testora:auth:v1:${route}:email:${email}`).digest("hex"));
+  limits.push(route === "login" ? 5 : 3);
+  // Keep cleanup separate from the upsert: PostgreSQL data-modifying CTEs share a
+  // snapshot, so deleting and re-inserting the same expired bucket in one statement
+  // can produce surprising conflict behavior under concurrency.
+  await db.query("DELETE FROM auth_rate_limits WHERE expires_at < now()");
+  const result = await db.query<AuthRateLimit>(
+    `WITH input AS (
+       SELECT * FROM unnest($1::text[], $2::int[]) AS item(bucket_hash, max_requests)
+     ), updated AS (
+       INSERT INTO auth_rate_limits (bucket_hash, window_started_at, request_count, expires_at)
+       SELECT bucket_hash, now(), 1, now() + interval '15 minutes' FROM input
+       ON CONFLICT (bucket_hash) DO UPDATE SET
+         window_started_at = CASE
+           WHEN auth_rate_limits.window_started_at <= now() - interval '15 minutes' THEN now()
+           ELSE auth_rate_limits.window_started_at
+         END,
+         request_count = CASE
+           WHEN auth_rate_limits.window_started_at <= now() - interval '15 minutes' THEN 1
+           ELSE auth_rate_limits.request_count + 1
+         END,
+         expires_at = now() + interval '15 minutes'
+       RETURNING bucket_hash, request_count, window_started_at
+     )
+     SELECT bool_and(updated.request_count <= input.max_requests) AS allowed,
+       GREATEST(1, COALESCE(
+         MAX(CEIL(EXTRACT(EPOCH FROM (updated.window_started_at + interval '15 minutes' - now())))
+           ) FILTER (WHERE updated.request_count > input.max_requests), 1
+       ))::int AS retry_after
+     FROM updated JOIN input USING (bucket_hash)`,
+    [buckets, limits],
+  );
+  const row = result.rows[0];
+  if (!row || typeof row.allowed !== "boolean") throw new Error("Authentication rate limiter returned no decision");
+  return row;
+}
+
+function rateLimited(response: Response, retryAfter: number): void {
+  response.setHeader("Retry-After", String(Math.max(1, retryAfter)));
+  response.status(429).json({
+    error: { code: "AUTH_RATE_LIMITED", message: "Too many sign-in attempts. Please wait before trying again." },
+  });
+}
+
 function setSessionCookie(response: Response, token: string): void {
   response.cookie(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -94,6 +157,15 @@ export function learnerRouter(db: Queryable | null): Router {
     }
     if (!db) return unavailable(response);
 
+    let limit: AuthRateLimit;
+    try {
+      limit = await checkAuthRateLimit(db, request, "register", parsed.data.email);
+    } catch {
+      response.status(503).json({ error: { code: "AUTH_PROTECTION_UNAVAILABLE", message: "Account creation is temporarily unavailable. Please try again shortly." } });
+      return;
+    }
+    if (!limit.allowed) return rateLimited(response, limit.retry_after);
+
     try {
       const passwordHash = await hashPassword(parsed.data.password);
       const result = await db.query<Learner>(
@@ -120,6 +192,15 @@ export function learnerRouter(db: Queryable | null): Router {
       return;
     }
     if (!db) return unavailable(response);
+
+    let limit: AuthRateLimit;
+    try {
+      limit = await checkAuthRateLimit(db, request, "login", parsed.data.email);
+    } catch {
+      response.status(503).json({ error: { code: "AUTH_PROTECTION_UNAVAILABLE", message: "Sign in is temporarily unavailable. Please try again shortly." } });
+      return;
+    }
+    if (!limit.allowed) return rateLimited(response, limit.retry_after);
 
     try {
       const result = await db.query<Learner & { password_hash: string }>(

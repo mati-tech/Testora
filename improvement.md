@@ -33,16 +33,16 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 ## IMP-005 — Dependency audit reports vulnerabilities
 - **Severity:** High
 - **Where:** npm workspace dependency graph
-- **Risk:** The initial CI install reported seven npm audit findings (three moderate, one high, three critical). The install output did not identify affected packages.
-- **Fix idea:** Run a full `npm audit --json`, identify direct versus transitive findings, and update or pin affected dependencies without blindly applying breaking upgrades.
-- **Status:** Open · security review required
+- **Risk:** CI run #84 identified seven findings (three moderate, one high, three critical): `@vitest/mocker`, `esbuild`, `tinypool`, `vite`, `vite-node`, `vitest`, and `zod`.
+- **Fix idea:** Upgrade Vitest to 4.1.12 and Zod to 4.6.7 based on npm audit remediation metadata, then rerun the full audit, tests, and build. Commit a generated lockfile and move CI to `npm ci` for reproducibility.
+- **Status:** Audit remediation successful in CI run #86 (zero vulnerabilities); CI now gates on audit failure. Reproducible committed lockfile remains open
 
 ## IMP-006 — Authentication needs production abuse and recovery controls
 - **Severity:** High
 - **Where:** apps/api/src/routes/learner.ts
-- **Risk:** Account endpoints do not yet include persistent rate limiting, email verification, password reset, or session cleanup jobs. Cross-origin cookies can also be blocked by browser third-party-cookie policies when Pages and Render use separate site domains.
-- **Fix idea:** Add persistent login throttling, verified-email and password-recovery flows, expired-session cleanup, and a same-site custom-domain/proxy strategy before public launch.
-- **Status:** Open · release hardening
+- **Risk:** Shared login/registration throttling is implemented in T-08 source but is not active in hosted environments until migration 007 is approved and deployed. Email verification, password reset, expired-session cleanup, and cross-site cookie reliability remain unresolved; browser third-party-cookie policies can block sessions across separate Pages and Render site domains.
+- **Fix idea:** Apply migration 007 after owner approval, add verified-email and password-recovery flows, implement expired-session cleanup, and validate a same-site custom-domain/proxy strategy before public launch.
+- **Status:** Partially addressed in T-08 source: shared DB-backed login/register throttling added; email verification, password recovery, session cleanup, and cookie topology remain release blockers
 
 
 ## IMP-007 — Curriculum starter content needs expert review and expansion
@@ -82,4 +82,27 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Where:** Overview dashboard and persisted lesson attempts/completions
 - **Risk:** Overall completion totals do not show where practice is concentrated or which skills could use attention.
 - **Fix idea:** Summarize saved lesson activity by skill and provide explainable next steps without implying calibrated test performance.
-- **Status:** Addressed in T-07 source; CI and data validation pending.
+- **Status:** Addressed in T-07 source; CI run #66 passed. Hosted data validation remains pending until approved migrations and deployment.
+
+
+## IMP-012 — Authentication abuse controls are not yet production-grade
+- **Severity:** High
+- **Where:** `apps/api/src/routes/learner.ts`
+- **Risk:** Registration and login do not have a shared persistent rate limiter. An in-memory limiter would be bypassable across multiple Render instances and restarts.
+- **Fix idea:** Add a shared-store limiter with account and optional IP dimensions, bounded retention, safe Retry-After responses, and tests; enable IP buckets only after verifying trusted proxy configuration.
+- **Status:** Addressed in T-08 source by IMP-014 shared PostgreSQL throttling; hosted activation remains owner-gated on migration 007 and deployment.
+
+## IMP-013 — Cross-site session cookie reliability needs deployment validation
+- **Severity:** High
+- **Where:** GitHub Pages frontend and Render API
+- **Risk:** Production cookies use Secure and SameSite=None, but browser third-party-cookie restrictions can still block sessions across unrelated site domains.
+- **Fix idea:** Prefer a same-site custom domain/reverse proxy, then test registration, refresh, authenticated reads, and logout in supported browsers.
+- **Status:** Open · owner-controlled hosting decision and end-to-end verification required
+
+
+## IMP-014 — Authentication endpoints lacked shared abuse throttling
+- **Severity:** High
+- **Where:** `apps/api/src/routes/learner.ts`, migration 007
+- **Risk:** Automated login and registration abuse could consume database and password-hashing resources.
+- **Fix:** Add atomic PostgreSQL-backed per-email and optional per-IP fixed-window limits, hash bucket identifiers, expire old buckets, and fail closed if the shared limiter is unavailable.
+- **Status:** Implemented in T-08 source with unit and PostgreSQL integration tests; hosted activation remains pending owner-approved migration 007 and deployment.

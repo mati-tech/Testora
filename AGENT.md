@@ -100,18 +100,28 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 - **Accept:** API and UI exam flow are end-to-end tested; answer keys remain server-side; content completeness and rights are reviewed; no official-score claims. Migration 005 and deployment remain owner-gated.
 
 ### T-06 — Writing and speaking feedback
-- **Status:** In progress · `feat/T-06-writing-speaking-feedback`
+- **Status:** Implemented in source · PR #6 · CI runs #59–#64 passed; owner review and merge remain pending
 - **Description:** Establish authenticated, explicit-consent writing and speaking transcript feedback, learner-owned persistence, history, and deletion. The first slice uses transparent formative heuristics only; no AI provider or TOEFL score is claimed.
 - **Implemented:** API validation, consent timestamp, private learner-scoped storage, history and delete endpoints, responsive Writing/Speaking workspace, and unit plus PostgreSQL integration coverage. Migration 006 is committed but not applied.
 - **Next acceptance work:** CI green; add a reviewed rubric and opt-in provider disclosure before any AI-backed evaluation. Any estimates require educator calibration and must be clearly unofficial.
 
 ### T-07 — Learner analytics and recommendations
-- **Status:** In progress · `feat/T-07-learner-analytics`
+- **Status:** Implemented in source · PR #7 · CI run #66 passed lint, typecheck, unit/integration tests, and build on head `e062345e43511c6cbedf64a3e324c1a882fe8d10`
 - **Description:** Summarize saved lesson attempts and completions by skill, show recent activity, and provide transparent rules-based next steps.
 - **Implemented:** authenticated `/api/v1/analytics` endpoint, per-skill lesson completion and quick-check accuracy, 14-day activity, simple practice recommendations, dashboard insights panel, and unit plus PostgreSQL integration coverage. No new migration is required.
 - **Limitations:** Metrics cover lesson quick-checks only and are not calibrated TOEFL performance or time-on-task measures.
 
 ### T-08 — Release hardening
-- **Status:** Planned
-- **Description:** Accessibility, security, performance, content review, backups, observability, and deployment runbooks.
-- **Accept:** documented review checklist complete; owner approves production configuration and release.
+- **Status:** In progress · `feat/T-08-release-hardening`
+- **Description:** Harden API response caching and request error handling; improve keyboard navigation, focus visibility, and reduced-motion support; document operational release gates.
+- **Implemented in this slice:** authenticated API responses are marked `no-store`; malformed JSON and oversized bodies return safe 400/413 errors; keyboard skip navigation and current-page semantics are added; focus and reduced-motion styles are provided; analytics activity includes all 14 calendar days.
+- **Implemented:** API no-store caching and safe malformed/oversized JSON errors; keyboard skip navigation, named landmarks/current-page semantics, visible focus and reduced-motion support; complete 14-day analytics activity; PostgreSQL-backed login/register throttling (migration 007) with hashed IP/email buckets and trusted proxy hop configuration; patched Vitest/Zod major upgrades; CI npm audit gate.
+- **Verified so far:** CI run #85 passed lint, typecheck, unit/integration tests and build, including concurrent throttling tests. CI run #86 reported zero npm audit vulnerabilities but exposed a Zod 4 record-schema type error, fixed in the subsequent commit. Latest CI run #90 validates the Zod fix and audit gate.
+- **Remaining acceptance work:** commit a reproducible npm lockfile; apply migration 007 only with owner approval; complete email verification/recovery, same-site cookie validation, backup/restore, monitoring, reviewed exam content, and staging/production-like end-to-end checks.
+
+
+### T-08 security implementation update
+- Shared PostgreSQL-backed authentication throttling is implemented in `apps/api/src/routes/learner.ts`; migration 007 is `apps/api/db/migrations/007_auth_rate_limits.sql`.
+- Login and registration use hashed IP/email buckets and bounded 15-minute windows; rate-limit DB failures fail closed.
+- `TRUST_PROXY_HOPS` defaults to 0. IP buckets are disabled unless an operator explicitly configures a trusted hop count; the current active Render service has no such setting. The Blueprint names the suspended `testora-api` service, while `testora-api-eu` is active. Reconcile before any Blueprint sync.
+- Integration tests apply migration 007 in the disposable PostgreSQL CI service. Never apply hosted migrations without explicit owner approval.

@@ -14,17 +14,26 @@ import type { Pool } from "pg";
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   WEB_ORIGIN: z.string().url().default("http://localhost:5173"),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
 });
 
 export function createApp(options: { database?: Pool | null } = {}) {
-  const env = envSchema.parse({ NODE_ENV: process.env.NODE_ENV, WEB_ORIGIN: process.env.WEB_ORIGIN });
+  const env = envSchema.parse({ NODE_ENV: process.env.NODE_ENV, WEB_ORIGIN: process.env.WEB_ORIGIN, TRUST_PROXY_HOPS: process.env.TRUST_PROXY_HOPS });
   const db = options.database === undefined ? database : options.database;
   const app = express();
 
+  // Trust only the explicitly configured number of reverse-proxy hops.
+  app.set("trust proxy", env.TRUST_PROXY_HOPS);
   app.disable("x-powered-by");
   app.use(helmet());
   app.use(cors({ origin: env.WEB_ORIGIN, credentials: true, methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"], allowedHeaders: ["Content-Type"] }));
   app.use(express.json({ limit: "1mb" }));
+  // Learner-specific API responses must never be stored by browsers or shared caches.
+  app.use("/api/v1", (_request, response, next) => {
+    response.setHeader("Cache-Control", "no-store");
+    response.setHeader("Pragma", "no-cache");
+    next();
+  });
   app.use((request, response, next) => {
     const isMutation = ["POST", "PATCH", "PUT", "DELETE"].includes(request.method);
     const origin = request.headers.origin;
@@ -50,6 +59,14 @@ export function createApp(options: { database?: Pool | null } = {}) {
 
   const errors: ErrorRequestHandler = (error, _request, response, _next) => {
     void _next;
+    if (typeof error === "object" && error !== null && "type" in error && error.type === "entity.too.large") {
+      response.status(413).json({ error: { code: "REQUEST_TOO_LARGE", message: "The request body exceeds the 1 MB limit." } });
+      return;
+    }
+    if (typeof error === "object" && error !== null && "type" in error && error.type === "entity.parse.failed") {
+      response.status(400).json({ error: { code: "INVALID_JSON", message: "The request body must contain valid JSON." } });
+      return;
+    }
     if (env.NODE_ENV !== "production") console.error(error);
     response.status(500).json({ error: { code: "INTERNAL_ERROR", message: "An unexpected error occurred." } });
   };
