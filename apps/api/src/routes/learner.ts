@@ -65,10 +65,12 @@ async function checkAuthRateLimit(
     createHash("sha256").update(`testora:auth:v1:${route}:email:${email}`).digest("hex"),
   ];
   const limits = route === "login" ? [30, 5] : [20, 3];
+  // Keep cleanup separate from the upsert: PostgreSQL data-modifying CTEs share a
+  // snapshot, so deleting and re-inserting the same expired bucket in one statement
+  // can produce surprising conflict behavior under concurrency.
+  await db.query("DELETE FROM auth_rate_limits WHERE expires_at < now()");
   const result = await db.query<AuthRateLimit>(
-    `WITH expired AS (
-       DELETE FROM auth_rate_limits WHERE expires_at < now() RETURNING bucket_hash
-     ), input AS (
+    `WITH input AS (
        SELECT * FROM unnest($1::text[], $2::int[]) AS item(bucket_hash, max_requests)
      ), updated AS (
        INSERT INTO auth_rate_limits (bucket_hash, window_started_at, request_count, expires_at)
