@@ -37,12 +37,3 @@ The initial implementation is a development foundation, not a production-ready e
 ## Collaboration
 
 Follow `AGENT.md`, `improvement.md`, and `PROJECT_STATUS.md` before each session. Work one task per feature branch and PR, use Conventional Commits, keep changes cohesive, and update every affected Markdown document in place.
-\n\n### T-04 — Practice and learner progress\n\n- Persist each signed-in learner's lesson quick-check answer, correctness, duration, and timestamp.\n- Record lesson completion once per learner/lesson; update per-skill completion and study-time summaries only on the first completion.\n- Keep the initial scope to instructional multiple-choice quick checks; it is not a full TOEFL question bank or mock exam.\n- Migration 004 remains a reviewed artifact until the owner approves applying it to Neon.\n
-
-### T-06 — Writing and speaking feedback foundation
-
-- Add authenticated, explicit-consent submission for writing responses and speaking transcripts.
-- Store response text, consent timestamp, and structured feedback under the learner's account; provide learner-scoped history and deletion.
-- The first implementation is deliberately heuristic and formative: it reports simple structure observations only, never a TOEFL score, and explains that transcript-only speaking review cannot assess delivery.
-- A real AI provider, educator-reviewed rubric, opt-in provider disclosure, retention policy, and calibrated evaluation remain future work; no external model is called in this slice.
-- Migration 006 is committed but not applied to Neon.
