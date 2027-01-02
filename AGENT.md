@@ -116,3 +116,10 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 - **Description:** Harden API response caching and request error handling; improve keyboard navigation, focus visibility, and reduced-motion support; document operational release gates.
 - **Implemented in this slice:** authenticated API responses are marked `no-store`; malformed JSON and oversized bodies return safe 400/413 errors; keyboard skip navigation and current-page semantics are added; focus and reduced-motion styles are provided; analytics activity includes all 14 calendar days.
 - **Remaining acceptance work:** verify the complete CI run; complete a dependency audit and remediate findings; decide on shared persistent rate limiting, email verification/recovery, same-site cookie deployment, backup/restore and observability; complete reviewed content/accessibility and owner-approved production checks.
+
+
+### T-08 security implementation update
+- Shared PostgreSQL-backed authentication throttling is implemented in `apps/api/src/routes/learner.ts`; migration 007 is `apps/api/db/migrations/007_auth_rate_limits.sql`.
+- Login and registration use hashed IP/email buckets and bounded 15-minute windows; rate-limit DB failures fail closed.
+- `TRUST_PROXY_HOPS` defaults to 0 and is explicitly set to 1 in the Render Blueprint. Verify proxy topology before production configuration.
+- Integration tests apply migration 007 in the disposable PostgreSQL CI service. Never apply hosted migrations without explicit owner approval.
