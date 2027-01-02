@@ -22,7 +22,7 @@ This document records the minimum checks required before public production use. 
 
 - [x] Run a full `npm audit --json`, identify direct and transitive findings, upgrade Vitest and Zod to patched major lines, and confirm the resolved graph is clean (CI run #86: zero vulnerabilities). CI now fails if a future audit reports vulnerabilities.
 - [ ] Commit a generated npm lockfile and move CI from `npm install` to `npm ci` so the clean dependency graph is reproducible.
-- [ ] Apply migration 007 to the target database after owner approval, then verify shared login/registration throttling across multiple API instances and restarts. The code uses bounded 15-minute windows and hashed IP/email bucket identifiers; expired buckets are cleaned opportunistically.
+- [ ] Apply migration 007 to the target database after owner approval, then verify shared login/registration throttling across multiple API instances and restarts. The code uses bounded 15-minute windows and hashed email bucket identifiers; IP buckets are added only when trusted proxy hops are explicitly configured. Expired buckets are cleaned opportunistically.
 - [ ] Decide and test the browser session topology. Separate GitHub Pages and Render site domains may be affected by third-party-cookie blocking. Prefer a same-site custom domain/reverse proxy and test sign-in, session restoration, authenticated requests, and logout in current browsers.
 - [ ] Add email verification, password reset/recovery, and expired-session cleanup with documented abuse controls.
 - [ ] Configure production secrets only in the hosting provider; verify least privilege and rotate any credentials that may have been exposed.
@@ -55,11 +55,11 @@ This document records the minimum checks required before public production use. 
 ## T-08 authentication throttling implementation
 
 - Migration: `apps/api/db/migrations/007_auth_rate_limits.sql` creates a shared PostgreSQL bucket table and expiry index.
-- Login: 5 attempts per email and 30 per IP per 15-minute window.
-- Registration: 3 attempts per email and 20 per IP per 15-minute window.
+- Login: 5 attempts per email and, only when trusted proxy hops are explicitly configured, 30 per IP per 15-minute window.
+- Registration: 3 attempts per email and, only when trusted proxy hops are explicitly configured, 20 per IP per 15-minute window.
 - Bucket identifiers are SHA-256 hashes; raw email addresses and IP addresses are not persisted.
 - Expired bucket rows are cleaned during limiter checks; rate-limit failures fail closed with a generic 503 response.
-- The API trusts only the explicitly configured reverse-proxy hop count. The Render Blueprint sets one hop; verify the deployed proxy topology before applying hosting configuration.
+- The API trusts only the explicitly configured reverse-proxy hop count. The active Render service currently has no `TRUST_PROXY_HOPS` setting, so IP buckets are intentionally disabled there until the proxy topology is verified and the setting is explicitly added to the active service. Do not sync the current Blueprint blindly: it names the suspended `testora-api` service, while `testora-api-eu` is active. Reconcile resource names and Dockerfile configuration before any Blueprint sync.
 - Unit coverage checks 429/Retry-After and fail-closed behavior; PostgreSQL integration coverage checks persistence across repeated requests.
 - This is not active in any hosted environment until migration 007 is applied and the corresponding code is deployed with owner approval.
 
@@ -67,3 +67,8 @@ This document records the minimum checks required before public production use. 
 ## Dependency audit findings (CI run 84)
 
 The audited npm install reported seven findings: three moderate, one high, and three critical. Affected packages were `@vitest/mocker`, `esbuild`, `tinypool`, `vite`, `vite-node`, `vitest`, and `zod`. npm reported a major-version remediation path through Vitest 4.1.12 and Zod 4.6.7. T-08 updates the direct Vitest and Zod dependencies to those patched major lines. CI run #86 audited the updated resolved graph and reported **zero vulnerabilities**. The CI audit step is now a required gate. A committed lockfile is still required for reproducible installs and reliable local audit reproduction.
+
+
+## Render configuration reconciliation
+
+A read-only inspection found two Testora API services: `testora-api-eu` is active and `testora-api` is suspended. The current `render.yaml` names `testora-api`, so a Blueprint sync must not be assumed to update the active service. The active service uses `apps/api/Dockerfile`; the suspended service currently has a different Dockerfile path. Reconcile the intended resource identity and build configuration with the owner before syncing. The current Blueprint does not set `TRUST_PROXY_HOPS`; this is deliberate because proxy trust must be configured on the active service only after verifying the exact trusted hop count.
