@@ -40,8 +40,8 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 ## IMP-006 — Authentication needs production abuse and recovery controls
 - **Severity:** High
 - **Where:** apps/api/src/routes/learner.ts
-- **Risk:** Account endpoints do not yet include persistent rate limiting, email verification, password reset, or session cleanup jobs. Cross-origin cookies can also be blocked by browser third-party-cookie policies when Pages and Render use separate site domains.
-- **Fix idea:** Add persistent login throttling, verified-email and password-recovery flows, expired-session cleanup, and a same-site custom-domain/proxy strategy before public launch.
+- **Risk:** Shared login/registration throttling is implemented in T-08 source but is not active in hosted environments until migration 007 is approved and deployed. Email verification, password reset, expired-session cleanup, and cross-site cookie reliability remain unresolved; browser third-party-cookie policies can block sessions across separate Pages and Render site domains.
+- **Fix idea:** Apply migration 007 after owner approval, add verified-email and password-recovery flows, implement expired-session cleanup, and validate a same-site custom-domain/proxy strategy before public launch.
 - **Status:** Partially addressed in T-08 source: shared DB-backed login/register throttling added; email verification, password recovery, session cleanup, and cookie topology remain release blockers
 
 
