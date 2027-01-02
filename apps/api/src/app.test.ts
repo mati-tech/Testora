@@ -131,6 +131,28 @@ describe("Testora API", () => {
   });
 
 
+
+  it("uses email-only throttling until a trusted reverse proxy is explicitly configured", async () => {
+    let bucketHashes: string[] = [];
+    const query = vi.fn(async (sql: string, values?: unknown[]) => {
+      if (sql.startsWith("DELETE FROM auth_rate_limits")) return { rows: [], rowCount: 0 };
+      if (sql.includes("WITH input AS")) {
+        bucketHashes = (values?.[0] as string[]) ?? [];
+        return { rows: [{ allowed: true, retry_after: 1 }], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 0 };
+    });
+    const database = { query } as unknown as Pool;
+    const response = await request(createApp({ database }))
+      .post("/api/v1/auth/login")
+      .send({ email: "reader@example.com", password: "a-secure-passphrase-2027" });
+    expect(response.status).toBe(401);
+    expect(bucketHashes).toHaveLength(1);
+    expect(bucketHashes[0]).toBe(
+      createHash("sha256").update("testora:auth:v1:login:email:reader@example.com").digest("hex"),
+    );
+  });
+
   it("uses the configured trusted proxy address for the IP rate-limit bucket", async () => {
     process.env.TRUST_PROXY_HOPS = "1";
     let bucketHashes: string[] = [];
