@@ -67,7 +67,7 @@ async function checkAuthRateLimit(
   const limits = route === "login" ? [30, 5] : [20, 3];
   const result = await db.query<AuthRateLimit>(
     `WITH expired AS (
-       DELETE FROM auth_rate_limits WHERE expires_at < now()
+       DELETE FROM auth_rate_limits WHERE expires_at < now() RETURNING bucket_hash
      ), input AS (
        SELECT * FROM unnest($1::text[], $2::int[]) AS item(bucket_hash, max_requests)
      ), updated AS (
