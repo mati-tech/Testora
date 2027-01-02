@@ -90,7 +90,7 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Where:** `apps/api/src/routes/learner.ts`
 - **Risk:** Registration and login do not have a shared persistent rate limiter. An in-memory limiter would be bypassable across multiple Render instances and restarts.
 - **Fix idea:** Add a shared-store limiter with account and IP dimensions, bounded retention, safe Retry-After responses, and tests; review proxy/IP trust before enabling it.
-- **Status:** Open · intentionally not replaced with a non-durable per-process workaround
+- **Status:** Addressed in T-08 source by IMP-014 shared PostgreSQL throttling; hosted activation remains owner-gated on migration 007 and deployment.
 
 ## IMP-013 — Cross-site session cookie reliability needs deployment validation
 - **Severity:** High
