@@ -50,7 +50,7 @@ T-01 through T-05 are implemented in source in the dependent pull-request chain 
 
 ## Next
 
-Complete T-08 CI and code review, then close the remaining release blockers in `SECURITY.md`: dependency audit remediation, durable shared authentication throttling, account recovery/verification, same-site session validation, backup/restore, observability, reviewed exam content, and staging end-to-end checks. Keep all scoring clearly labeled as unofficial practice estimates. Hosted migrations and deployment remain owner-gated.
+Complete T-08 CI and code review, then close the remaining release blockers in `SECURITY.md`: reproducible dependency lockfile, owner-approved migration 007 activation, account recovery/verification, same-site session validation, backup/restore, observability, reviewed exam content, and staging end-to-end checks. Keep all scoring clearly labeled as unofficial practice estimates. Hosted migrations and deployment remain owner-gated.
 
 
 ## T-07 in progress
@@ -67,7 +67,7 @@ Complete T-08 CI and code review, then close the remaining release blockers in `
 - Added API tests for cache policy and invalid/oversized request handling.
 - Added keyboard skip navigation, navigation landmark labels, current-page semantics, visible focus styles, and reduced-motion support in the web app.
 - Analytics now returns a complete 14-day calendar series, including zero-activity days; its loading effect has stable dependencies and the chart has an accessible description.
-- Still release-blocking: dependency vulnerability audit/remediation, persistent shared auth rate limiting, account recovery and email verification, cross-site cookie compatibility, backup/restore verification, production observability, reviewed exam content, and approved end-to-end production configuration. These cannot be honestly marked complete from source-only checks.
+- Still release-blocking: commit a reproducible npm lockfile; apply migration 007 and deploy the limiter only after owner approval; implement account recovery and email verification; validate cross-site cookie compatibility; rehearse backup/restore; configure production observability; review exam content; and complete approved staging end-to-end checks.
 
 
 ### T-08 follow-up: shared authentication throttling
