@@ -5,7 +5,7 @@
 
 ## Snapshot
 
-T-01 through T-05 are implemented in source in the dependent pull-request chain (#1 → #2 → #3 → #4 → #5), all open and unmerged. T-05's latest CI run #58 passed lint, typecheck, unit tests, PostgreSQL 16 integration tests, and build on head `75ab423982587f8f2b66de655bfb9b622d9dcccb`. T-06 PR #6 passed CI runs #59–#64; T-07 is now in progress on `feat/T-07-learner-analytics`. No release is deployed and the product is not production-ready.
+T-01 through T-05 are implemented in source in the dependent pull-request chain (#1 → #2 → #3 → #4 → #5), all open and unmerged. T-05's latest CI run #58 passed lint, typecheck, unit tests, PostgreSQL 16 integration tests, and build on head `75ab423982587f8f2b66de655bfb9b622d9dcccb`. T-06 PR #6 passed CI runs #59–#64; T-07 PR #7 passed CI run #66 on head `e062345e43511c6cbedf64a3e324c1a882fe8d10`. T-08 is in progress on `feat/T-08-release-hardening`. No release is deployed and the product is not production-ready.
 
 ## What works in source
 
@@ -58,3 +58,13 @@ Finish T-06 review and CI, then plan the provider-backed feedback phase with a r
 - Authenticated analytics summarize saved lesson quick-check accuracy and lesson completion by skill, recent activity, and rules-based next steps.
 - No new migration is needed; queries use existing T-04 tables.
 - Metrics explicitly exclude mock-exam scoring and do not claim TOEFL prediction.
+
+
+## T-08 release hardening in progress
+
+- API responses under `/api/v1` now send `Cache-Control: no-store` and `Pragma: no-cache` to prevent private learner data from being cached.
+- Malformed JSON and oversized request bodies now return safe structured 400 and 413 responses rather than generic internal errors.
+- Added API tests for cache policy and invalid/oversized request handling.
+- Added keyboard skip navigation, navigation landmark labels, current-page semantics, visible focus styles, and reduced-motion support in the web app.
+- Analytics now returns a complete 14-day calendar series, including zero-activity days; its loading effect has stable dependencies and the chart has an accessible description.
+- Still release-blocking: dependency vulnerability audit/remediation, persistent shared auth rate limiting, account recovery and email verification, cross-site cookie compatibility, backup/restore verification, production observability, reviewed exam content, and approved end-to-end production configuration. These cannot be honestly marked complete from source-only checks.
