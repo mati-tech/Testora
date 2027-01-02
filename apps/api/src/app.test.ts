@@ -110,6 +110,28 @@ describe("Testora API", () => {
     expect(response.status).toBe(200);
   });
 
+
+  it("uses the configured trusted proxy address for the IP rate-limit bucket", async () => {
+    process.env.TRUST_PROXY_HOPS = "1";
+    let bucketHashes: string[] = [];
+    const query = vi.fn(async (sql: string, values?: unknown[]) => {
+      if (sql.includes("WITH expired AS")) {
+        bucketHashes = (values?.[0] as string[]) ?? [];
+        return { rows: [{ allowed: true, retry_after: 1 }], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 0 };
+    });
+    const database = { query } as unknown as Pool;
+    const response = await request(createApp({ database }))
+      .post("/api/v1/auth/login")
+      .set("X-Forwarded-For", "203.0.113.10")
+      .send({ email: "reader@example.com", password: "a-secure-passphrase-2027" });
+    expect(response.status).toBe(401);
+    expect(bucketHashes[0]).toBe(
+      (await import("node:crypto")).createHash("sha256").update("testora:auth:v1:login:ip:203.0.113.10").digest("hex"),
+    );
+  });
+
   it("rejects a write from an untrusted browser origin", async () => {
     process.env.WEB_ORIGIN = "https://mati-tech.github.io";
     const response = await request(createApp({ database: null }))
