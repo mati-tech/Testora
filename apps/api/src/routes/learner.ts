@@ -59,12 +59,18 @@ async function checkAuthRateLimit(
   email: string,
 ): Promise<AuthRateLimit> {
   // Store only SHA-256 bucket identifiers, never raw email addresses or IP addresses.
-  const ip = request.ip || request.socket.remoteAddress || "unknown";
-  const buckets = [
-    createHash("sha256").update(`testora:auth:v1:${route}:ip:${ip}`).digest("hex"),
-    createHash("sha256").update(`testora:auth:v1:${route}:email:${email}`).digest("hex"),
-  ];
-  const limits = route === "login" ? [30, 5] : [20, 3];
+  const buckets: string[] = [];
+  const limits: number[] = [];
+  // Do not count the Render edge proxy as a shared client IP. Enable IP buckets
+  // only when the operator has explicitly configured the trusted proxy hop count.
+  const trustedProxyHops = request.app.get("trust proxy");
+  if (typeof trustedProxyHops === "number" && trustedProxyHops > 0) {
+    const ip = request.ip || request.socket.remoteAddress || "unknown";
+    buckets.push(createHash("sha256").update(`testora:auth:v1:${route}:ip:${ip}`).digest("hex"));
+    limits.push(route === "login" ? 30 : 20);
+  }
+  buckets.push(createHash("sha256").update(`testora:auth:v1:${route}:email:${email}`).digest("hex"));
+  limits.push(route === "login" ? 5 : 3);
   // Keep cleanup separate from the upsert: PostgreSQL data-modifying CTEs share a
   // snapshot, so deleting and re-inserting the same expired bucket in one statement
   // can produce surprising conflict behavior under concurrency.
