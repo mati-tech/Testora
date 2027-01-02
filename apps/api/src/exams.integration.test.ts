@@ -123,4 +123,40 @@ integration("mock exam PostgreSQL lifecycle", () => {
     expect(response.body.error.code).toBe("SECTION_CLOSED");
     await pool.query("DELETE FROM exam_attempts WHERE id=$1", [expiredAttemptId]);
   });
+  it("serializes concurrent response saves with submission", async () => {
+    if (!app || !pool) throw new Error("Database setup did not complete");
+    for (let index = 0; index < 8; index += 1) {
+      const created = await pool.query(
+        "INSERT INTO exam_attempts (learner_id,exam_id,status) VALUES ($1,$2,'in_progress') RETURNING id",
+        [learnerId, examId],
+      );
+      const concurrentAttemptId = created.rows[0].id;
+      await pool.query(
+        "INSERT INTO exam_attempt_sections (attempt_id,section_id,started_at) VALUES ($1,$2,now())",
+        [concurrentAttemptId, sectionId],
+      );
+
+      const [save, submit] = await Promise.all([
+        request(app)
+          .put(`/api/v1/exam-attempts/${concurrentAttemptId}/responses/${questionId}`)
+          .set("Cookie", cookie)
+          .send({ response: "Concurrent answer" }),
+        request(app)
+          .post(`/api/v1/exam-attempts/${concurrentAttemptId}/submit`)
+          .set("Cookie", cookie),
+      ]);
+
+      expect(submit.status).toBe(200);
+      expect([200, 409]).toContain(save.status);
+      const persisted = await pool.query(
+        "SELECT a.status, r.id AS response_id FROM exam_attempts a LEFT JOIN responses r ON r.attempt_id=a.id AND r.question_id=$2 WHERE a.id=$1",
+        [concurrentAttemptId, questionId],
+      );
+      expect(persisted.rows[0].status).toBe("submitted");
+      if (save.status === 200) expect(persisted.rows[0].response_id).toBeTruthy();
+      else expect(persisted.rows[0].response_id).toBeNull();
+      await pool.query("DELETE FROM exam_attempts WHERE id=$1", [concurrentAttemptId]);
+    }
+  });
+
 });
