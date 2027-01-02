@@ -100,7 +100,7 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 - **Accept:** API and UI exam flow are end-to-end tested; answer keys remain server-side; content completeness and rights are reviewed; no official-score claims. Migration 005 and deployment remain owner-gated.
 
 ### T-06 — Writing and speaking feedback
-- **Status:** In progress · `feat/T-06-writing-speaking-feedback`
+- **Status:** Implemented in source · PR #6 · CI runs #59–#64 passed; owner review and merge remain pending
 - **Description:** Establish authenticated, explicit-consent writing and speaking transcript feedback, learner-owned persistence, history, and deletion. The first slice uses transparent formative heuristics only; no AI provider or TOEFL score is claimed.
 - **Implemented:** API validation, consent timestamp, private learner-scoped storage, history and delete endpoints, responsive Writing/Speaking workspace, and unit plus PostgreSQL integration coverage. Migration 006 is committed but not applied.
 - **Next acceptance work:** CI green; add a reviewed rubric and opt-in provider disclosure before any AI-backed evaluation. Any estimates require educator calibration and must be clearly unofficial.
