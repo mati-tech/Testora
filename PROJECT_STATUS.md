@@ -22,7 +22,7 @@ T-01 through T-05 are implemented in source in the dependent pull-request chain 
 
 - Neon migrations 001 and 002 were applied to the dedicated project with owner approval.
 - Migrations 003, 004, 005, 006, and 007 are committed in feature branches but have NOT been applied to Neon.
-- Render API service `testora-api-eu` remains on T-01 foundation code. No T-02 through T-08 deployment has been triggered.
+- Render API service `testora-api-eu` remains on T-01 foundation code. A second service, `testora-api`, is suspended. The current `render.yaml` names the suspended service, so reconcile the Blueprint resource identity and Dockerfile configuration before syncing. No T-02 through T-08 deployment has been triggered.
 - No GitHub Pages frontend deployment has been run.
 
 ## Milestones in review
