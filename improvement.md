@@ -33,16 +33,16 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 ## IMP-005 — Dependency audit reports vulnerabilities
 - **Severity:** High
 - **Where:** npm workspace dependency graph
-- **Risk:** The initial CI install reported seven npm audit findings (three moderate, one high, three critical). The install output did not identify affected packages.
-- **Fix idea:** Run a full `npm audit --json`, identify direct versus transitive findings, and update or pin affected dependencies without blindly applying breaking upgrades.
-- **Status:** Open · security review required; no fresh audit/remediation has been verified
+- **Risk:** CI run #84 identified seven findings (three moderate, one high, three critical): `@vitest/mocker`, `esbuild`, `tinypool`, `vite`, `vite-node`, `vitest`, and `zod`.
+- **Fix idea:** Upgrade Vitest to 4.1.12 and Zod to 4.6.7 based on npm audit remediation metadata, then rerun the full audit, tests, and build. Commit a generated lockfile and move CI to `npm ci` for reproducibility.
+- **Status:** In progress · direct Vitest/Zod upgrades committed; CI run #86 will verify the updated graph and tests
 
 ## IMP-006 — Authentication needs production abuse and recovery controls
 - **Severity:** High
 - **Where:** apps/api/src/routes/learner.ts
 - **Risk:** Account endpoints do not yet include persistent rate limiting, email verification, password reset, or session cleanup jobs. Cross-origin cookies can also be blocked by browser third-party-cookie policies when Pages and Render use separate site domains.
 - **Fix idea:** Add persistent login throttling, verified-email and password-recovery flows, expired-session cleanup, and a same-site custom-domain/proxy strategy before public launch.
-- **Status:** Open · release hardening
+- **Status:** Partially addressed in T-08 source: shared DB-backed login/register throttling added; email verification, password recovery, session cleanup, and cookie topology remain release blockers
 
 
 ## IMP-007 — Curriculum starter content needs expert review and expansion
