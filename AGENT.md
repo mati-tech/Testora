@@ -115,7 +115,9 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 - **Status:** In progress · `feat/T-08-release-hardening`
 - **Description:** Harden API response caching and request error handling; improve keyboard navigation, focus visibility, and reduced-motion support; document operational release gates.
 - **Implemented in this slice:** authenticated API responses are marked `no-store`; malformed JSON and oversized bodies return safe 400/413 errors; keyboard skip navigation and current-page semantics are added; focus and reduced-motion styles are provided; analytics activity includes all 14 calendar days.
-- **Remaining acceptance work:** verify the complete CI run; complete a dependency audit and remediate findings; decide on shared persistent rate limiting, email verification/recovery, same-site cookie deployment, backup/restore and observability; complete reviewed content/accessibility and owner-approved production checks.
+- **Implemented:** API no-store caching and safe malformed/oversized JSON errors; keyboard skip navigation, named landmarks/current-page semantics, visible focus and reduced-motion support; complete 14-day analytics activity; PostgreSQL-backed login/register throttling (migration 007) with hashed IP/email buckets and trusted proxy hop configuration; patched Vitest/Zod major upgrades; CI npm audit gate.
+- **Verified so far:** CI run #85 passed lint, typecheck, unit/integration tests and build, including concurrent throttling tests. CI run #86 reported zero npm audit vulnerabilities but exposed a Zod 4 record-schema type error, fixed in the subsequent commit. Latest CI run #90 validates the Zod fix and audit gate.
+- **Remaining acceptance work:** commit a reproducible npm lockfile; apply migration 007 only with owner approval; complete email verification/recovery, same-site cookie validation, backup/restore, monitoring, reviewed exam content, and staging/production-like end-to-end checks.
 
 
 ### T-08 security implementation update
