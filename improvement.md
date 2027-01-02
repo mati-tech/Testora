@@ -98,3 +98,11 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Risk:** Production cookies use Secure and SameSite=None, but browser third-party-cookie restrictions can still block sessions across unrelated site domains.
 - **Fix idea:** Prefer a same-site custom domain/reverse proxy, then test registration, refresh, authenticated reads, and logout in supported browsers.
 - **Status:** Open · owner-controlled hosting decision and end-to-end verification required
+
+
+## IMP-014 — Authentication endpoints lacked shared abuse throttling
+- **Severity:** High
+- **Where:** `apps/api/src/routes/learner.ts`, migration 007
+- **Risk:** Automated login and registration abuse could consume database and password-hashing resources.
+- **Fix:** Add atomic PostgreSQL-backed per-IP and per-email fixed-window limits, hash bucket identifiers, expire old buckets, and fail closed if the shared limiter is unavailable.
+- **Status:** Implemented in T-08 source with unit and PostgreSQL integration tests; hosted activation remains pending owner-approved migration 007 and deployment.
