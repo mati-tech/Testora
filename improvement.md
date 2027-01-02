@@ -35,7 +35,7 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Where:** npm workspace dependency graph
 - **Risk:** CI run #84 identified seven findings (three moderate, one high, three critical): `@vitest/mocker`, `esbuild`, `tinypool`, `vite`, `vite-node`, `vitest`, and `zod`.
 - **Fix idea:** Upgrade Vitest to 4.1.12 and Zod to 4.6.7 based on npm audit remediation metadata, then rerun the full audit, tests, and build. Commit a generated lockfile and move CI to `npm ci` for reproducibility.
-- **Status:** In progress · direct Vitest/Zod upgrades committed; CI run #86 will verify the updated graph and tests
+- **Status:** Audit remediation successful in CI run #86 (zero vulnerabilities); CI now gates on audit failure. Reproducible committed lockfile remains open
 
 ## IMP-006 — Authentication needs production abuse and recovery controls
 - **Severity:** High
