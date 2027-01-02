@@ -68,3 +68,13 @@ Complete T-08 CI and code review, then close the remaining release blockers in `
 - Added keyboard skip navigation, navigation landmark labels, current-page semantics, visible focus styles, and reduced-motion support in the web app.
 - Analytics now returns a complete 14-day calendar series, including zero-activity days; its loading effect has stable dependencies and the chart has an accessible description.
 - Still release-blocking: dependency vulnerability audit/remediation, persistent shared auth rate limiting, account recovery and email verification, cross-site cookie compatibility, backup/restore verification, production observability, reviewed exam content, and approved end-to-end production configuration. These cannot be honestly marked complete from source-only checks.
+
+
+### T-08 follow-up: shared authentication throttling
+
+- Added PostgreSQL-backed, atomic fixed-window buckets for login and registration, shared across API instances.
+- Login limits: 5 per email and 30 per IP per 15 minutes. Registration limits: 3 per email and 20 per IP per 15 minutes.
+- Only SHA-256 bucket identifiers are persisted; expired rows are cleaned during checks. If the limiter is unavailable, auth requests fail closed with 503.
+- Added migration 007, unit tests for 429/Retry-After and fail-closed behavior, and PostgreSQL integration coverage for repeated login requests.
+- Added explicit trusted-proxy-hop configuration; Render Blueprint specifies one edge hop. Verify actual hosting topology before rollout.
+- Migration 007 is not applied to any hosted database. Rate limiting is therefore implemented in source but not active in production until owner-approved migration and deployment.
