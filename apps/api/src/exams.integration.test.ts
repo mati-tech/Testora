@@ -181,6 +181,21 @@ integration("mock exam PostgreSQL lifecycle", () => {
     expect(stored.rows[0].consented_at).not.toBeNull();
     expect(stored.rows[0].feedback.score).toBeNull();
 
+    const otherToken = randomBytes(32).toString("hex");
+    const otherLearner = await pool.query(
+      "INSERT INTO learners (email,display_name) VALUES ($1,'Other learner') RETURNING id",
+      [`other-feedback-${randomBytes(8).toString("hex")}@test.invalid`],
+    );
+    await pool.query(
+      "INSERT INTO learner_sessions (learner_id,token_hash,expires_at) VALUES ($1,$2,now()+interval '1 hour')",
+      [otherLearner.rows[0].id, createHash("sha256").update(otherToken).digest("hex")],
+    );
+    const forbiddenDelete = await request(app)
+      .delete(`/api/v1/feedback/${created.body.submission.id}`)
+      .set("Cookie", "testora_session=" + otherToken);
+    expect(forbiddenDelete.status).toBe(404);
+    await pool.query("DELETE FROM learners WHERE id=$1", [otherLearner.rows[0].id]);
+
     const deleted = await request(app)
       .delete(`/api/v1/feedback/${created.body.submission.id}`)
       .set("Cookie", cookie);
