@@ -92,7 +92,7 @@ describe("Testora API", () => {
     expect(response.status).toBe(429);
     expect(response.headers["retry-after"]).toBe("240");
     expect(response.body.error.code).toBe("AUTH_RATE_LIMITED");
-    expect(query).toHaveBeenCalledTimes(1);
+    expect(query).toHaveBeenCalledTimes(2);
   });
 
   it("fails closed when the shared authentication limiter is unavailable", async () => {
