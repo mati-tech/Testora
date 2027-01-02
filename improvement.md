@@ -89,7 +89,7 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Severity:** High
 - **Where:** `apps/api/src/routes/learner.ts`
 - **Risk:** Registration and login do not have a shared persistent rate limiter. An in-memory limiter would be bypassable across multiple Render instances and restarts.
-- **Fix idea:** Add a shared-store limiter with account and IP dimensions, bounded retention, safe Retry-After responses, and tests; review proxy/IP trust before enabling it.
+- **Fix idea:** Add a shared-store limiter with account and optional IP dimensions, bounded retention, safe Retry-After responses, and tests; enable IP buckets only after verifying trusted proxy configuration.
 - **Status:** Addressed in T-08 source by IMP-014 shared PostgreSQL throttling; hosted activation remains owner-gated on migration 007 and deployment.
 
 ## IMP-013 — Cross-site session cookie reliability needs deployment validation
@@ -104,5 +104,5 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Severity:** High
 - **Where:** `apps/api/src/routes/learner.ts`, migration 007
 - **Risk:** Automated login and registration abuse could consume database and password-hashing resources.
-- **Fix:** Add atomic PostgreSQL-backed per-IP and per-email fixed-window limits, hash bucket identifiers, expire old buckets, and fail closed if the shared limiter is unavailable.
+- **Fix:** Add atomic PostgreSQL-backed per-email and optional per-IP fixed-window limits, hash bucket identifiers, expire old buckets, and fail closed if the shared limiter is unavailable.
 - **Status:** Implemented in T-08 source with unit and PostgreSQL integration tests; hosted activation remains pending owner-approved migration 007 and deployment.
