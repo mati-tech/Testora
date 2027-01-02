@@ -106,12 +106,13 @@ Copy `.env.example` to `.env` for local configuration. Never commit secrets. The
 - **Next acceptance work:** CI green; add a reviewed rubric and opt-in provider disclosure before any AI-backed evaluation. Any estimates require educator calibration and must be clearly unofficial.
 
 ### T-07 — Learner analytics and recommendations
-- **Status:** In progress · `feat/T-07-learner-analytics`
+- **Status:** Implemented in source · PR #7 · CI run #66 passed lint, typecheck, unit/integration tests, and build on head `e062345e43511c6cbedf64a3e324c1a882fe8d10`
 - **Description:** Summarize saved lesson attempts and completions by skill, show recent activity, and provide transparent rules-based next steps.
 - **Implemented:** authenticated `/api/v1/analytics` endpoint, per-skill lesson completion and quick-check accuracy, 14-day activity, simple practice recommendations, dashboard insights panel, and unit plus PostgreSQL integration coverage. No new migration is required.
 - **Limitations:** Metrics cover lesson quick-checks only and are not calibrated TOEFL performance or time-on-task measures.
 
 ### T-08 — Release hardening
-- **Status:** Planned
-- **Description:** Accessibility, security, performance, content review, backups, observability, and deployment runbooks.
-- **Accept:** documented review checklist complete; owner approves production configuration and release.
+- **Status:** In progress · `feat/T-08-release-hardening`
+- **Description:** Harden API response caching and request error handling; improve keyboard navigation, focus visibility, and reduced-motion support; document operational release gates.
+- **Implemented in this slice:** authenticated API responses are marked `no-store`; malformed JSON and oversized bodies return safe 400/413 errors; keyboard skip navigation and current-page semantics are added; focus and reduced-motion styles are provided; analytics activity includes all 14 calendar days.
+- **Remaining acceptance work:** verify the complete CI run; complete a dependency audit and remediate findings; decide on shared persistent rate limiting, email verification/recovery, same-site cookie deployment, backup/restore and observability; complete reviewed content/accessibility and owner-approved production checks.
