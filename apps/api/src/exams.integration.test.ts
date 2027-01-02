@@ -220,14 +220,11 @@ integration("mock exam PostgreSQL lifecycle", () => {
     expect(attempts[5].headers["retry-after"]).toBeDefined();
     expect(attempts[5].body.error.code).toBe("AUTH_RATE_LIMITED");
 
-    const bucket = await pool.query(
-      "SELECT count(*)::int AS total FROM auth_rate_limits WHERE bucket_hash IN ($1,$2)",
-      [
-        createHash("sha256").update(`testora:auth:v1:login:ip:${"::ffff:127.0.0.1"}`).digest("hex"),
-        createHash("sha256").update(`testora:auth:v1:login:email:${email}`).digest("hex"),
-      ],
+    const emailBucket = await pool.query(
+      "SELECT count(*)::int AS total FROM auth_rate_limits WHERE bucket_hash=$1",
+      [createHash("sha256").update(`testora:auth:v1:login:email:${email}`).digest("hex")],
     );
-    expect(bucket.rows[0].total).toBeGreaterThanOrEqual(1);
+    expect(emailBucket.rows[0].total).toBe(1);
   });
 
   it("returns learner-scoped analytics derived from saved practice and completion rows", async () => {
