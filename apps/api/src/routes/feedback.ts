@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { Router, type Request } from "express";
 import type { Pool } from "pg";
 import { z } from "zod";
@@ -26,7 +26,7 @@ export function buildFormativeFeedback(skill: "writing" | "speaking", source: st
   const sentences = text.split(/[.!?]+/u).map((part) => part.trim()).filter(Boolean);
   const paragraphs = text.split(/\n\s*\n/u).map((part) => part.trim()).filter(Boolean);
   const lower = text.toLocaleLowerCase();
-  const connectors = CONNECTORS.filter((term) => new RegExp(`\\\\b${term.replaceAll(" ", "\\\\s+")}\\\\b`, "u").test(lower));
+  const connectors = CONNECTORS.filter((term) => new RegExp(`\\b${term.replaceAll(" ", "\\s+")}\\b`, "u").test(lower));
   const strengths: string[] = [];
   const nextSteps: string[] = [];
 
