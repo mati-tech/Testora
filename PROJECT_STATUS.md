@@ -75,8 +75,8 @@ Complete T-08 CI and code review, then close the remaining release blockers in `
 ### T-08 follow-up: shared authentication throttling
 
 - Added PostgreSQL-backed, atomic fixed-window buckets for login and registration, shared across API instances.
-- Login limits: 5 per email and 30 per IP per 15 minutes. Registration limits: 3 per email and 20 per IP per 15 minutes.
+- Login limits: 5 per email per 15 minutes; registration: 3 per email. Optional IP limits (30 login / 20 registration per 15 minutes) activate only when trusted proxy hops are explicitly configured.
 - Only SHA-256 bucket identifiers are persisted; expired rows are cleaned during checks. If the limiter is unavailable, auth requests fail closed with 503.
 - Added migration 007, unit tests for 429/Retry-After and fail-closed behavior, and PostgreSQL integration coverage for repeated login requests.
-- Added explicit trusted-proxy-hop configuration; Render Blueprint specifies one edge hop. Verify actual hosting topology before rollout.
+- Added explicit trusted-proxy-hop configuration. The active Render service currently has no trusted-hop setting, so IP buckets remain disabled there until proxy topology is verified. The current Blueprint names the suspended `testora-api` service, not active `testora-api-eu`; do not sync it until reconciled.
 - Migration 007 is not applied to any hosted database. Rate limiting is therefore implemented in source but not active in production until owner-approved migration and deployment.
