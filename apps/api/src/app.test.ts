@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createHash } from "node:crypto";
 import request from "supertest";
 import type { Pool } from "pg";
 import { createApp } from "./app.js";
@@ -128,7 +129,7 @@ describe("Testora API", () => {
       .send({ email: "reader@example.com", password: "a-secure-passphrase-2027" });
     expect(response.status).toBe(401);
     expect(bucketHashes[0]).toBe(
-      (await import("node:crypto")).createHash("sha256").update("testora:auth:v1:login:ip:203.0.113.10").digest("hex"),
+      createHash("sha256").update("testora:auth:v1:login:ip:203.0.113.10").digest("hex"),
     );
   });
 
