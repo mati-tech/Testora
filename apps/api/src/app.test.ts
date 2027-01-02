@@ -52,7 +52,8 @@ describe("Testora API", () => {
     let storedHash = "";
     const learner = { id: "learner-1", email: "reader@example.com", display_name: "Reader", created_at: new Date() };
     const query = vi.fn(async (sql: string, values?: unknown[]) => {
-      if (sql.includes("WITH expired AS")) return { rows: [{ allowed: true, retry_after: 1 }], rowCount: 1 };
+      if (sql.startsWith("DELETE FROM auth_rate_limits")) return { rows: [], rowCount: 0 };
+      if (sql.includes("WITH input AS")) return { rows: [{ allowed: true, retry_after: 1 }], rowCount: 1 };
       if (sql.startsWith("INSERT INTO learners")) {
         storedHash = String(values?.[2]);
         return { rows: [learner], rowCount: 1 };
@@ -80,7 +81,8 @@ describe("Testora API", () => {
 
   it("throttles repeated login attempts and returns Retry-After", async () => {
     const query = vi.fn(async (sql: string) => {
-      if (sql.includes("WITH expired AS")) return { rows: [{ allowed: false, retry_after: 240 }], rowCount: 1 };
+      if (sql.startsWith("DELETE FROM auth_rate_limits")) return { rows: [], rowCount: 0 };
+      if (sql.includes("WITH input AS")) return { rows: [{ allowed: false, retry_after: 240 }], rowCount: 1 };
       throw new Error("The password lookup must not run after throttling");
     });
     const database = { query } as unknown as Pool;
@@ -116,7 +118,7 @@ describe("Testora API", () => {
     process.env.TRUST_PROXY_HOPS = "1";
     let bucketHashes: string[] = [];
     const query = vi.fn(async (sql: string, values?: unknown[]) => {
-      if (sql.includes("WITH expired AS")) {
+      if (sql.includes("WITH input AS")) {
         bucketHashes = (values?.[0] as string[]) ?? [];
         return { rows: [{ allowed: true, retry_after: 1 }], rowCount: 1 };
       }
