@@ -1,0 +1,49 @@
+# Testora security and release checklist
+
+This document records the minimum checks required before public production use. A checked item means evidence has been reviewed; source code alone is not evidence that hosted controls are configured.
+
+## Implemented in application source
+
+- [x] Helmet security headers are enabled by the Express app.
+- [x] The API accepts only the configured browser origin through CORS.
+- [x] Mutating browser requests with a different Origin are rejected.
+- [x] Passwords are stored as scrypt hashes; session tokens are opaque and only SHA-256 hashes are persisted.
+- [x] Session cookies are HttpOnly; production cookies use Secure and SameSite=None.
+- [x] JSON request bodies are limited to 1 MB.
+- [x] Malformed JSON and oversized bodies return structured 400/413 responses.
+- [x] Versioned API responses use Cache-Control: no-store.
+- [x] SQL queries use parameters for learner-provided values.
+- [x] Learner-owned feedback deletion and analytics are scoped to the authenticated learner.
+- [x] The web app includes keyboard skip navigation, visible focus, navigation landmarks, and reduced-motion handling.
+
+## Required before public launch
+
+- [ ] Run a fresh `npm audit --json`; triage every direct and transitive finding, update dependencies deliberately, and rerun all CI checks. The repository previously recorded seven findings (including high and critical severity); do not assume they remain unchanged.
+- [ ] Add persistent, shared login and registration throttling. It must work across multiple API instances and restarts, have bounded retention, and avoid storing raw credentials or session tokens in rate-limit keys.
+- [ ] Decide and test the browser session topology. Separate GitHub Pages and Render site domains may be affected by third-party-cookie blocking. Prefer a same-site custom domain/reverse proxy and test sign-in, session restoration, authenticated requests, and logout in current browsers.
+- [ ] Add email verification, password reset/recovery, and expired-session cleanup with documented abuse controls.
+- [ ] Configure production secrets only in the hosting provider; verify least privilege and rotate any credentials that may have been exposed.
+- [ ] Verify automated database backups and perform a restore rehearsal into a non-production environment.
+- [ ] Add structured operational logs, error monitoring, uptime alerts, and a documented incident/rollback procedure. Never log passwords, cookies, session tokens, or learner response text.
+- [ ] Review accessibility with keyboard-only use and screen readers; test contrast, zoom, mobile layouts, and actual exam workflows.
+- [ ] Review all exam and lesson content for originality, rights, accuracy, completeness, and alignment with the current TOEFL format.
+- [ ] Verify database migrations in a disposable database first. Hosted migrations 003–006 remain unapplied and require owner approval.
+- [ ] Run end-to-end checks against an approved staging environment with production-like cookie, CORS, and database configuration.
+- [ ] Obtain explicit owner approval before production migrations, secrets/configuration changes, deployment, or release.
+
+## Deployment sequence (owner-approved only)
+
+1. Review and merge the dependent PR chain in order; do not merge a child branch before its base work.
+2. Back up the target database and verify the restore procedure.
+3. Apply reviewed migrations 003–006 to the intended environment only after explicit approval.
+4. Configure API and web origins, secure secrets, database connectivity, monitoring, and same-site cookie strategy.
+5. Deploy the API, verify `/healthz` and `/readyz`, then deploy the static frontend through the approved workflow.
+6. Verify registration/login/session restoration/logout, lesson attempts/completion, mock exam lifecycle, feedback consent/history/deletion, and analytics.
+7. Monitor errors and database health; retain a rollback path.
+
+## Known limitations
+
+- The application does not yet have a persistent shared authentication rate limiter.
+- Email verification and password recovery are not implemented.
+- Cross-site cookie behavior has not been verified in real browsers or a production-like same-site domain.
+- This checklist does not certify compliance, penetration-test completion, backup success, or production readiness.
