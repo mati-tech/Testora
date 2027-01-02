@@ -61,9 +61,17 @@ Open findings only. Remove an item when its underlying issue is fixed; this file
 - **Status:** Open · before high-stakes practice or mock exams
 
 
-## IMP-009 — Full mock exam workflow is not implemented
+## IMP-009 — Full mock exam content and scoring are not implemented
 - **Severity:** High
 - **Where:** `apps/api/src/routes/`, `apps/web/src/App.tsx`, exam schema
 - **Risk:** The ten mock exam cards remain placeholders; learners cannot start, time, answer, resume, or submit a full exam.
 - **Fix idea:** T-05 should add versioned exam blueprints, section timing, safe question delivery, response capture, attempt lifecycle, and tests before publishing reviewed original content.
-- **Status:** Partially addressed in T-05 PR #5: API, learner exam workspace, MCQ/open-ended response controls, and attempt history/resume exist; implementation/test head passed all four CI stages in run #50. Reviewed content, scoring, and full PostgreSQL-backed lifecycle/concurrency coverage remain open
+- **Status:** T-05 implementation and PostgreSQL lifecycle/concurrency coverage are in source on PR #5; latest CI run #58 passed. Reviewed exam content and scoring remain open
+
+
+## IMP-010 — Feedback is formative heuristics, not AI or rubric scoring
+- **Severity:** High before marketing or scoring claims
+- **Where:** `apps/api/src/routes/feedback.ts`, T-06 feedback workspace
+- **Risk:** The first feedback slice counts basic text features and offers structure prompts. It does not evaluate task fulfillment, language quality, pronunciation, delivery, or rubric-level performance.
+- **Fix idea:** Before introducing AI evaluation, approve a transparent rubric with educators, add an opt-in provider disclosure and data-retention policy, validate model output against a strict schema, test provider failures and privacy boundaries, and calibrate any estimated score against reviewed examples.
+- **Status:** Open · T-06 foundation explicitly avoids AI and TOEFL score claims
