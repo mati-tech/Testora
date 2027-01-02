@@ -91,6 +91,31 @@ describe("Testora API", () => {
     expect(response.headers["access-control-allow-methods"]).toContain("DELETE");
   });
 
+
+  it("prevents caching of learner API responses", async () => {
+    const response = await request(createApp({ database: null })).get("/api/v1/meta");
+    expect(response.status).toBe(200);
+    expect(response.headers["cache-control"]).toBe("no-store");
+    expect(response.headers.pragma).toBe("no-cache");
+  });
+
+  it("returns a safe client error for malformed JSON", async () => {
+    const response = await request(createApp({ database: null }))
+      .post("/api/v1/auth/login")
+      .set("Content-Type", "application/json")
+      .send("{invalid");
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("INVALID_JSON");
+  });
+
+  it("rejects request bodies larger than the documented limit", async () => {
+    const response = await request(createApp({ database: null }))
+      .post("/api/v1/auth/login")
+      .send({ payload: "x".repeat(1_048_600) });
+    expect(response.status).toBe(413);
+    expect(response.body.error.code).toBe("REQUEST_TOO_LARGE");
+  });
+
   it("returns a structured 404", async () => {
     const response = await request(createApp({ database: null })).get("/missing");
     expect(response.status).toBe(404);
