@@ -29,6 +29,7 @@ integration("mock exam PostgreSQL lifecycle", () => {
       "004_practice_progress.sql",
       "005_mock_exam_engine.sql",
       "006_feedback_submissions.sql",
+      "007_auth_rate_limits.sql",
     ]) {
       const sql = await readFile(new URL("../db/migrations/" + migration, import.meta.url), "utf8");
       await pool.query(sql);
@@ -202,6 +203,31 @@ integration("mock exam PostgreSQL lifecycle", () => {
     expect(deleted.status).toBe(204);
     const remaining = await pool.query("SELECT id FROM feedback_submissions WHERE id=$1", [created.body.submission.id]);
     expect(remaining.rows).toHaveLength(0);
+  });
+
+
+  it("persists login throttling across requests using shared PostgreSQL buckets", async () => {
+    if (!app || !pool) throw new Error("Database setup did not complete");
+    const email = `rate-limit-${randomBytes(8).toString("hex")}@test.invalid`;
+    const attempts = [];
+    for (let index = 0; index < 6; index += 1) {
+      attempts.push(await request(app)
+        .post("/api/v1/auth/login")
+        .send({ email, password: "a-secure-passphrase-2027" }));
+    }
+    expect(attempts.slice(0, 5).every((item) => item.status === 401)).toBe(true);
+    expect(attempts[5].status).toBe(429);
+    expect(attempts[5].headers["retry-after"]).toBeDefined();
+    expect(attempts[5].body.error.code).toBe("AUTH_RATE_LIMITED");
+
+    const bucket = await pool.query(
+      "SELECT count(*)::int AS total FROM auth_rate_limits WHERE bucket_hash IN ($1,$2)",
+      [
+        createHash("sha256").update(`testora:auth:v1:login:ip:${"::ffff:127.0.0.1"}`).digest("hex"),
+        createHash("sha256").update(`testora:auth:v1:login:email:${email}`).digest("hex"),
+      ],
+    );
+    expect(bucket.rows[0].total).toBeGreaterThanOrEqual(1);
   });
 
   it("returns learner-scoped analytics derived from saved practice and completion rows", async () => {
