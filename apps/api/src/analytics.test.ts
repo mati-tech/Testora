@@ -12,7 +12,7 @@ describe("learner analytics and recommendations",()=>{
    {skill:"reading",total_lessons:4,completed_lessons:2,attempts:5,correct:2,last_practiced_at:new Date("2027-01-01T10:00:00Z")},
    {skill:"listening",total_lessons:2,completed_lessons:0,attempts:0,correct:0,last_practiced_at:null},
    {skill:"writing",total_lessons:2,completed_lessons:1,attempts:1,correct:1,last_practiced_at:new Date("2027-01-01T11:00:00Z")}
-  ],rowCount:3}:{rows:Array.from({length:14},(_,index)=>({day:`2026-12-${String(index+19).padStart(2,"0")}`,activities:index===13?3:0})),rowCount:14});
+  ],rowCount:3}:{rows:Array.from({length:14},(_,index)=>({day:new Date(Date.UTC(2026,11,19+index)).toISOString().slice(0,10),activities:index===13?3:0})),rowCount:14});
   const response=await request(createApp({database:{query} as unknown as Pool})).get("/api/v1/analytics").set("Cookie",cookie);
   expect(response.status).toBe(200);expect(response.body.skills[0].accuracy).toBe(40);
   expect(response.body.recommendations.map((item:{skill:string})=>item.skill)).toContain("reading");
