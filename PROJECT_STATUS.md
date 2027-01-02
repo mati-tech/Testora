@@ -5,7 +5,7 @@
 
 ## Snapshot
 
-T-01 through T-05 are implemented in source in the dependent pull-request chain (#1 → #2 → #3 → #4 → #5), all open and unmerged. T-05's latest CI run #58 passed lint, typecheck, unit tests, PostgreSQL 16 integration tests, and build on head `75ab423982587f8f2b66de655bfb9b622d9dcccb`. T-06 is now in progress on `feat/T-06-writing-speaking-feedback`; its pull request is being prepared. No release is deployed and the product is not production-ready.
+T-01 through T-05 are implemented in source in the dependent pull-request chain (#1 → #2 → #3 → #4 → #5), all open and unmerged. T-05's latest CI run #58 passed lint, typecheck, unit tests, PostgreSQL 16 integration tests, and build on head `75ab423982587f8f2b66de655bfb9b622d9dcccb`. T-06 is in progress on `feat/T-06-writing-speaking-feedback`, PR #6 open in draft. No release is deployed and the product is not production-ready.
 
 ## What works in source
 
