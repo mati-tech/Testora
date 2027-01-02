@@ -95,6 +95,23 @@ describe("Testora API", () => {
     expect(query).toHaveBeenCalledTimes(2);
   });
 
+
+  it("throttles repeated account registrations before password hashing", async () => {
+    const query = vi.fn(async (sql: string) => {
+      if (sql.startsWith("DELETE FROM auth_rate_limits")) return { rows: [], rowCount: 0 };
+      if (sql.includes("WITH input AS")) return { rows: [{ allowed: false, retry_after: 600 }], rowCount: 1 };
+      throw new Error("The learner insert must not run after throttling");
+    });
+    const database = { query } as unknown as Pool;
+    const response = await request(createApp({ database }))
+      .post("/api/v1/auth/register")
+      .send({ email: "reader@example.com", password: "a-secure-passphrase-2027", displayName: "Reader" });
+    expect(response.status).toBe(429);
+    expect(response.headers["retry-after"]).toBe("600");
+    expect(response.body.error.code).toBe("AUTH_RATE_LIMITED");
+    expect(query).toHaveBeenCalledTimes(2);
+  });
+
   it("fails closed when the shared authentication limiter is unavailable", async () => {
     const query = vi.fn(async () => { throw new Error("rate limit table unavailable"); });
     const database = { query } as unknown as Pool;
