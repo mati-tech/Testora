@@ -91,4 +91,70 @@ describe("mock exam API", () => {
     expect(saveCall?.[1]).toEqual(expect.arrayContaining(["learner-1", '"Choice B"']));
   });
 
+  it("submits an attempt and its sections in one transaction", async () => {
+    const statements: string[] = [];
+    const clientQuery = vi.fn(async (sql: string) => {
+      statements.push(sql);
+      if (sql.includes("UPDATE exam_attempts")) {
+        return { rows: [{ id: "attempt-1", status: "submitted", submitted_at: new Date("2027-01-02T00:00:00Z") }], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 1 };
+    });
+    const client = { query: clientQuery, release: vi.fn() };
+    const poolQuery = vi.fn(async () => ({ rows: [{ learner_id: "learner-1" }], rowCount: 1 }));
+    const connect = vi.fn(async () => client);
+    const response = await request(createApp({ database: { query: poolQuery, connect } as unknown as Pool }))
+      .post("/api/v1/exam-attempts/00000000-0000-4000-8000-000000000001/submit")
+      .set("Cookie", cookie);
+    expect(response.status).toBe(200);
+    expect(response.body.submitted).toBe(true);
+    expect(statements[0]).toBe("BEGIN");
+    expect(statements.some((sql) => sql.includes("UPDATE exam_attempts"))).toBe(true);
+    expect(statements.some((sql) => sql.includes("UPDATE exam_attempt_sections"))).toBe(true);
+    expect(statements.at(-1)).toBe("COMMIT");
+    expect(statements).not.toContain("ROLLBACK");
+    expect(client.release).toHaveBeenCalledOnce();
+  });
+
+  it("rolls back attempt submission if section finalization fails", async () => {
+    const statements: string[] = [];
+    const clientQuery = vi.fn(async (sql: string) => {
+      statements.push(sql);
+      if (sql.includes("UPDATE exam_attempts")) {
+        return { rows: [{ id: "attempt-1", status: "submitted", submitted_at: new Date() }], rowCount: 1 };
+      }
+      if (sql.includes("UPDATE exam_attempt_sections")) throw new Error("section update failed");
+      return { rows: [], rowCount: 1 };
+    });
+    const client = { query: clientQuery, release: vi.fn() };
+    const poolQuery = vi.fn(async () => ({ rows: [{ learner_id: "learner-1" }], rowCount: 1 }));
+    const connect = vi.fn(async () => client);
+    const response = await request(createApp({ database: { query: poolQuery, connect } as unknown as Pool }))
+      .post("/api/v1/exam-attempts/00000000-0000-4000-8000-000000000001/submit")
+      .set("Cookie", cookie);
+    expect(response.status).toBe(500);
+    expect(response.body.error.code).toBe("EXAM_SUBMIT_FAILED");
+    expect(statements).toContain("ROLLBACK");
+    expect(statements).not.toContain("COMMIT");
+    expect(client.release).toHaveBeenCalledOnce();
+  });
+
+  it("rolls back when the attempt is not owned by the learner", async () => {
+    const statements: string[] = [];
+    const clientQuery = vi.fn(async (sql: string) => {
+      statements.push(sql);
+      return { rows: [], rowCount: 0 };
+    });
+    const client = { query: clientQuery, release: vi.fn() };
+    const poolQuery = vi.fn(async () => ({ rows: [{ learner_id: "learner-1" }], rowCount: 1 }));
+    const connect = vi.fn(async () => client);
+    const response = await request(createApp({ database: { query: poolQuery, connect } as unknown as Pool }))
+      .post("/api/v1/exam-attempts/00000000-0000-4000-8000-000000000001/submit")
+      .set("Cookie", cookie);
+    expect(response.status).toBe(404);
+    expect(statements).toContain("ROLLBACK");
+    expect(statements).not.toContain("UPDATE exam_attempt_sections SET submitted_at=COALESCE(submitted_at,now()) WHERE attempt_id=$1");
+    expect(client.release).toHaveBeenCalledOnce();
+  });
+
 });
