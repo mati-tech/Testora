@@ -14,12 +14,14 @@ This document records the minimum checks required before public production use. 
 - [x] Versioned API responses use Cache-Control: no-store.
 - [x] SQL queries use parameters for learner-provided values.
 - [x] Learner-owned feedback deletion and analytics are scoped to the authenticated learner.
+- [x] Registration and login use shared PostgreSQL-backed rate-limit buckets; raw email/IP values are not stored in the buckets.
+- [x] Rate-limit decisions fail closed with a safe 503 if the shared limiter cannot be reached.
 - [x] The web app includes keyboard skip navigation, visible focus, navigation landmarks, and reduced-motion handling.
 
 ## Required before public launch
 
 - [ ] Run a fresh `npm audit --json`; triage every direct and transitive finding, update dependencies deliberately, and rerun all CI checks. The repository previously recorded seven findings (including high and critical severity); do not assume they remain unchanged.
-- [ ] Add persistent, shared login and registration throttling. It must work across multiple API instances and restarts, have bounded retention, and avoid storing raw credentials or session tokens in rate-limit keys.
+- [ ] Apply migration 007 to the target database after owner approval, then verify shared login/registration throttling across multiple API instances and restarts. The code uses bounded 15-minute windows and hashed IP/email bucket identifiers; expired buckets are cleaned opportunistically.
 - [ ] Decide and test the browser session topology. Separate GitHub Pages and Render site domains may be affected by third-party-cookie blocking. Prefer a same-site custom domain/reverse proxy and test sign-in, session restoration, authenticated requests, and logout in current browsers.
 - [ ] Add email verification, password reset/recovery, and expired-session cleanup with documented abuse controls.
 - [ ] Configure production secrets only in the hosting provider; verify least privilege and rotate any credentials that may have been exposed.
@@ -27,7 +29,7 @@ This document records the minimum checks required before public production use. 
 - [ ] Add structured operational logs, error monitoring, uptime alerts, and a documented incident/rollback procedure. Never log passwords, cookies, session tokens, or learner response text.
 - [ ] Review accessibility with keyboard-only use and screen readers; test contrast, zoom, mobile layouts, and actual exam workflows.
 - [ ] Review all exam and lesson content for originality, rights, accuracy, completeness, and alignment with the current TOEFL format.
-- [ ] Verify database migrations in a disposable database first. Hosted migrations 003–006 remain unapplied and require owner approval.
+- [ ] Verify database migrations in a disposable database first. Hosted migrations 003–007 remain unapplied and require owner approval.
 - [ ] Run end-to-end checks against an approved staging environment with production-like cookie, CORS, and database configuration.
 - [ ] Obtain explicit owner approval before production migrations, secrets/configuration changes, deployment, or release.
 
@@ -47,3 +49,15 @@ This document records the minimum checks required before public production use. 
 - Email verification and password recovery are not implemented.
 - Cross-site cookie behavior has not been verified in real browsers or a production-like same-site domain.
 - This checklist does not certify compliance, penetration-test completion, backup success, or production readiness.
+
+
+## T-08 authentication throttling implementation
+
+- Migration: `apps/api/db/migrations/007_auth_rate_limits.sql` creates a shared PostgreSQL bucket table and expiry index.
+- Login: 5 attempts per email and 30 per IP per 15-minute window.
+- Registration: 3 attempts per email and 20 per IP per 15-minute window.
+- Bucket identifiers are SHA-256 hashes; raw email addresses and IP addresses are not persisted.
+- Expired bucket rows are cleaned during limiter checks; rate-limit failures fail closed with a generic 503 response.
+- The API trusts only the explicitly configured reverse-proxy hop count. The Render Blueprint sets one hop; verify the deployed proxy topology before applying hosting configuration.
+- Unit coverage checks 429/Retry-After and fail-closed behavior; PostgreSQL integration coverage checks persistence across repeated requests.
+- This is not active in any hosted environment until migration 007 is applied and the corresponding code is deployed with owner approval.
