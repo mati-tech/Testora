@@ -4,7 +4,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 
 const COOKIE = "testora_session";
-const responseSchema = z.object({ response: z.record(z.unknown()).or(z.array(z.unknown())).or(z.string()).or(z.number()).or(z.boolean()).nullable() });
+const responseSchema = z.object({ response: z.record(z.string(), z.unknown()).or(z.array(z.unknown())).or(z.string()).or(z.number()).or(z.boolean()).nullable() });
 const idSchema = z.string().uuid();
 type Queryable = Pick<Pool, "query" | "connect">;
 
